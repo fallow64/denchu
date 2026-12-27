@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300" viewBox="0 0 200 300">
+  <g id="normal-topleft">
+    <rect x="0" y="0" width="4" height="4" fill="#0f0e15"/>
+    <rect x="0" y="0" width="4" height="1.2" fill="#0f0e15"/>
+    <rect x="0" y="0" width="1.2" height="4" fill="#0f0e15"/>
+  </g>
+  <g id="normal-top">
+    <rect x="4" y="0" width="30" height="4" fill="#0f0e15"/>
+    <rect x="4" y="0" width="30" height="1.2" fill="#0f0e15"/>
+  </g>
+  <g id="normal-topright">
+    <rect x="34" y="0" width="4" height="4" fill="#0f0e15"/>
+    <rect x="34" y="0" width="4" height="1.2" fill="#0f0e15"/>
+    <rect x="36.8" y="0" width="1.2" height="4" fill="#0f0e15"/>
+  </g>
+  <g id="normal-left">
+    <rect x="0" y="4" width="4" height="30" fill="#0f0e15"/>
+    <rect x="0" y="4" width="1.2" height="30" fill="#0f0e15"/>
+  </g>
+  <g id="normal-center">
+    <rect x="4" y="4" width="30" height="30" fill="#0f0e15"/>
+  </g>
+  <g id="normal-right">
+    <rect x="34" y="4" width="4" height="30" fill="#0f0e15"/>
+    <rect x="36.8" y="4" width="1.2" height="30" fill="#0f0e15"/>
+  </g>
+  <g id="normal-bottomleft">
+    <rect x="0" y="34" width="4" height="4" fill="#0f0e15"/>
+    <rect x="0" y="36.8" width="4" height="1.2" fill="#0f0e15"/>
+    <rect x="0" y="34" width="1.2" height="4" fill="#0f0e15"/>
+  </g>
+  <g id="normal-bottom">
+    <rect x="4" y="34" width="30" height="4" fill="#0f0e15"/>
+    <rect x="4" y="36.8" width="30" height="1.2" fill="#0f0e15"/>
+  </g>
+  <g id="normal-bottomright">
+    <rect x="34" y="34" width="4" height="4" fill="#0f0e15"/>
+    <rect x="34" y="36.8" width="4" height="1.2" fill="#0f0e15"/>
+    <rect x="36.8" y="34" width="1.2" height="4" fill="#0f0e15"/>
+  </g>
+  <g id="hover-topleft">
+    <rect x="0" y="70" width="4" height="4" fill="#2b1c25"/>
+    <rect x="0" y="70" width="4" height="1.2" fill="#cc5a68"/>
+    <rect x="0" y="70" width="1.2" height="4" fill="#cc5a68"/>
+  </g>
+  <g id="hover-top">
+    <rect x="4" y="70" width="30" height="4" fill="#2b1c25"/>
+    <rect x="4" y="70" width="30" height="1.2" fill="#cc5a68"/>
+  </g>
+  <g id="hover-topright">
+    <rect x="34" y="70" width="4" height="4" fill="#2b1c25"/>
+    <rect x="34" y="70" width="4" height="1.2" fill="#cc5a68"/>
+    <rect x="36.8" y="70" width="1.2" height="4" fill="#cc5a68"/>
+  </g>
+  <g id="hover-left">
+    <rect x="0" y="74" width="4" height="30" fill="#2b1c25"/>
+    <rect x="0" y="74" width="1.2" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="hover-center">
+    <rect x="4" y="74" width="30" height="30" fill="#2b1c25"/>
+  </g>
+  <g id="hover-right">
+    <rect x="34" y="74" width="4" height="30" fill="#2b1c25"/>
+    <rect x="36.8" y="74" width="1.2" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="hover-bottomleft">
+    <rect x="0" y="104" width="4" height="4" fill="#2b1c25"/>
+    <rect x="0" y="106.8" width="4" height="1.2" fill="#cc5a68"/>
+    <rect x="0" y="104" width="1.2" height="4" fill="#cc5a68"/>
+  </g>
+  <g id="hover-bottom">
+    <rect x="4" y="104" width="30" height="4" fill="#2b1c25"/>
+    <rect x="4" y="106.8" width="30" height="1.2" fill="#cc5a68"/>
+  </g>
+  <g id="hover-bottomright">
+    <rect x="34" y="104" width="4" height="4" fill="#2b1c25"/>
+    <rect x="34" y="106.8" width="4" height="1.2" fill="#cc5a68"/>
+    <rect x="36.8" y="104" width="1.2" height="4" fill="#cc5a68"/>
+  </g>
+  <g id="selected-topleft">
+    <rect x="0" y="140" width="4" height="4" fill="#642032"/>
+    <rect x="0" y="140" width="4" height="1.2" fill="#642032"/>
+    <rect x="0" y="140" width="1.2" height="4" fill="#642032"/>
+  </g>
+  <g id="selected-top">
+    <rect x="4" y="140" width="30" height="4" fill="#642032"/>
+    <rect x="4" y="140" width="30" height="1.2" fill="#642032"/>
+  </g>
+  <g id="selected-topright">
+    <rect x="34" y="140" width="4" height="4" fill="#642032"/>
+    <rect x="34" y="140" width="4" height="1.2" fill="#642032"/>
+    <rect x="36.8" y="140" width="1.2" height="4" fill="#642032"/>
+  </g>
+  <g id="selected-left">
+    <rect x="0" y="144" width="4" height="30" fill="#642032"/>
+    <rect x="0" y="144" width="1.2" height="30" fill="#642032"/>
+  </g>
+  <g id="selected-center">
+    <rect x="4" y="144" width="30" height="30" fill="#642032"/>
+  </g>
+  <g id="selected-right">
+    <rect x="34" y="144" width="4" height="30" fill="#642032"/>
+    <rect x="36.8" y="144" width="1.2" height="30" fill="#642032"/>
+  </g>
+  <g id="selected-bottomleft">
+    <rect x="0" y="174" width="4" height="4" fill="#642032"/>
+    <rect x="0" y="176.8" width="4" height="1.2" fill="#642032"/>
+    <rect x="0" y="174" width="1.2" height="4" fill="#642032"/>
+  </g>
+  <g id="selected-bottom">
+    <rect x="4" y="174" width="30" height="4" fill="#642032"/>
+    <rect x="4" y="176.8" width="30" height="1.2" fill="#642032"/>
+  </g>
+  <g id="selected-bottomright">
+    <rect x="34" y="174" width="4" height="4" fill="#642032"/>
+    <rect x="34" y="176.8" width="4" height="1.2" fill="#642032"/>
+    <rect x="36.8" y="174" width="1.2" height="4" fill="#642032"/>
+  </g>
+  <g id="selected+hover-topleft">
+    <rect x="0" y="210" width="4" height="4" fill="#7e2e40"/>
+    <rect x="0" y="210" width="4" height="1.2" fill="#642032"/>
+    <rect x="0" y="210" width="1.2" height="4" fill="#642032"/>
+  </g>
+  <g id="selected+hover-top">
+    <rect x="4" y="210" width="30" height="4" fill="#7e2e40"/>
+    <rect x="4" y="210" width="30" height="1.2" fill="#642032"/>
+  </g>
+  <g id="selected+hover-topright">
+    <rect x="34" y="210" width="4" height="4" fill="#7e2e40"/>
+    <rect x="34" y="210" width="4" height="1.2" fill="#642032"/>
+    <rect x="36.8" y="210" width="1.2" height="4" fill="#642032"/>
+  </g>
+  <g id="selected+hover-left">
+    <rect x="0" y="214" width="4" height="30" fill="#7e2e40"/>
+    <rect x="0" y="214" width="1.2" height="30" fill="#642032"/>
+  </g>
+  <g id="selected+hover-center">
+    <rect x="4" y="214" width="30" height="30" fill="#7e2e40"/>
+  </g>
+  <g id="selected+hover-right">
+    <rect x="34" y="214" width="4" height="30" fill="#7e2e40"/>
+    <rect x="36.8" y="214" width="1.2" height="30" fill="#642032"/>
+  </g>
+  <g id="selected+hover-bottomleft">
+    <rect x="0" y="244" width="4" height="4" fill="#7e2e40"/>
+    <rect x="0" y="246.8" width="4" height="1.2" fill="#642032"/>
+    <rect x="0" y="244" width="1.2" height="4" fill="#642032"/>
+  </g>
+  <g id="selected+hover-bottom">
+    <rect x="4" y="244" width="30" height="4" fill="#7e2e40"/>
+    <rect x="4" y="246.8" width="30" height="1.2" fill="#642032"/>
+  </g>
+  <g id="selected+hover-bottomright">
+    <rect x="34" y="244" width="4" height="4" fill="#7e2e40"/>
+    <rect x="34" y="246.8" width="4" height="1.2" fill="#642032"/>
+    <rect x="36.8" y="244" width="1.2" height="4" fill="#642032"/>
+  </g>
+</svg>

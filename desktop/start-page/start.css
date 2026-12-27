@@ -1,0 +1,120 @@
+/* The background is the same as Firefox's toolbar, so there is no seam between them. */
+:root {
+    color-scheme: dark;
+    --background: #15141c;
+    --text: #d8ddd4;
+    --dim: #767480;
+    --wire: #8f8ca3;
+    --red: #cc5a68;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--text);
+    font-family: "BIZ UDPGothic", sans-serif;
+}
+
+/* ---- the four wires */
+#wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#wires path {
+    fill: none;
+    stroke: var(--wire);
+    stroke-width: 2;
+}
+
+/* ---- one bird per bookmark, standing on its wire */
+.bird {
+    position: absolute;
+    width: 116px;
+    transform: translate(-50%, -100%);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    outline: none;
+    transition: transform 0.12s steps(2);
+}
+
+.bird:hover,
+.bird:focus-visible {
+    transform: translate(-50%, -118%);
+    color: var(--red);
+}
+
+.bird svg {
+    display: block;
+    width: 52px;
+    height: 46px;
+    margin: 0 auto -5px;
+}
+
+.bird.facing-right svg {
+    transform: scaleX(-1);
+}
+
+.bird .body {
+    fill: currentColor;
+}
+
+.bird .feather {
+    fill: none;
+    stroke: var(--background);
+    stroke-opacity: 0.5;
+    stroke-width: 1.5;
+}
+
+.bird .eye {
+    fill: var(--background);
+}
+
+.bird span {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding-top: 10px;
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- corners */
+#hint {
+    position: absolute;
+    left: 32px;
+    bottom: 24px;
+    margin: 0;
+    color: var(--dim);
+    font-size: 13px;
+}
+
+#clock {
+    position: absolute;
+    right: 6%;
+    bottom: 8%;
+    font:
+        84px/1 "Shippori Antique B1",
+        serif;
+    text-align: right;
+}
+
+#clock small {
+    display: block;
+    margin-top: 8px;
+    font:
+        15px "BIZ UDPGothic",
+        sans-serif;
+}

@@ -1,0 +1,1 @@
+{ "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0", "X-Plasma-Provides": ["org.kde.plasma.launchermenu"], "KPlugin": { "Id": "org.denchu.crossarm", "Name": "denchū crossarm", "Description": "Telephone directory and the four wires", "Category": "System Information", "Icon": "network-wired", "License": "GPL-3.0-or-later" } }

@@ -1,0 +1,135 @@
+/* Firefox's own window: flat, square, and one colour from the tabs down to the page. */
+/* the colours used below */
+:root {
+    --denchu-field: #0f0e15;
+    --denchu-panel: #15141c;
+    --denchu-text: #d8ddd4;
+    --denchu-accent: #cc5a68;
+    --denchu-selected: #642032;
+    --denchu-selected-text: #f2f4f0;
+}
+
+/* the variables that Firefox draws itself with */
+:root {
+    --toolbar-bgcolor: var(--denchu-panel) !important;
+    --toolbar-color: var(--denchu-text) !important;
+    --toolbox-bgcolor: var(--denchu-panel) !important;
+    --toolbox-textcolor: var(--denchu-text) !important;
+    --toolbox-bgcolor-inactive: var(--denchu-panel) !important;
+    --lwt-accent-color: var(--denchu-panel) !important;
+    --lwt-text-color: var(--denchu-text) !important;
+    --tabpanel-background-color: var(--denchu-panel) !important;
+    --toolbar-field-background-color: var(--denchu-field) !important;
+    --toolbar-field-color: var(--denchu-text) !important;
+    --toolbar-field-focus-background-color: var(--denchu-field) !important;
+    --toolbar-field-focus-color: var(--denchu-text) !important;
+    --toolbar-field-focus-border-color: var(--denchu-accent) !important;
+    --urlbar-box-bgcolor: transparent !important;
+    --urlbarView-highlight-background: var(--denchu-selected) !important;
+    --urlbarView-highlight-color: var(--denchu-selected-text) !important;
+    --arrowpanel-background: var(--denchu-panel) !important;
+    --arrowpanel-color: var(--denchu-text) !important;
+    --arrowpanel-border-color: var(--denchu-text) !important;
+    --panel-border-radius: 0 !important;
+    --arrowpanel-border-radius: 0 !important;
+    --tab-border-radius: 0 !important;
+    --toolbarbutton-border-radius: 0 !important;
+    --urlbar-border-radius: 0 !important;
+    --button-border-radius: 0 !important;
+    --border-radius-small: 0 !important;
+    --border-radius-medium: 0 !important;
+    --border-radius-large: 0 !important;
+    --urlbarView-row-gutter: 0 !important;
+    --chrome-content-separator-color: transparent !important;
+    --tabs-navbar-separator-style: none !important;
+    --tab-selected-bgcolor: var(--denchu-panel) !important;
+    --tab-selected-textcolor: var(--denchu-text) !important;
+    --focus-outline-color: var(--denchu-accent) !important;
+    --color-accent-primary: var(--denchu-accent) !important;
+}
+* {
+    font-family: "BIZ UDPGothic", sans-serif;
+}
+
+/* toolbars. no lines between them, or it falls apart into strips */
+#navigator-toolbox {
+    background: var(--denchu-panel) !important;
+    color: var(--denchu-text) !important;
+    border: none !important;
+}
+#TabsToolbar {
+    background: var(--denchu-panel) !important;
+    padding: 0 !important;
+}
+#nav-bar {
+    background: var(--denchu-panel) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+#PersonalToolbar {
+    background: var(--denchu-panel) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--denchu-text) 30%, transparent) !important;
+}
+/* nor between them and the page */
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserSidebarContainer,
+.browserContainer {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* tabs: the open one has a red edge on top */
+.tabbrowser-tab {
+    padding-inline: 0 !important;
+    margin: 0 !important;
+}
+.tab-background {
+    border-radius: 0 !important;
+    margin-block: 4px 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border-right: 1px solid color-mix(in srgb, var(--denchu-text) 25%, transparent) !important;
+}
+.tab-background[selected],
+.tabbrowser-tab[selected] .tab-background {
+    background: var(--denchu-panel) !important;
+    border: 1px solid color-mix(in srgb, var(--denchu-text) 25%, transparent) !important;
+    border-top: 3px solid var(--denchu-accent) !important;
+    border-bottom: none !important;
+}
+.tab-label {
+    font-weight: 400;
+}
+.tabbrowser-tab[selected] .tab-label {
+    font-weight: 700;
+}
+
+/* address bar and buttons */
+.urlbar-background,
+#searchbar {
+    border: 1px solid color-mix(in srgb, var(--denchu-text) 60%, transparent) !important;
+    border-radius: 0 !important;
+    background: var(--denchu-field) !important;
+    box-shadow: none !important;
+}
+.urlbar[focused] > .urlbar-background,
+#urlbar[focused] > .urlbar-background {
+    border-color: var(--denchu-accent) !important;
+}
+.urlbar[open] > .urlbar-background,
+#urlbar[open] > .urlbar-background {
+    box-shadow: 6px 7px 0 0 #17131ccc !important;
+}
+.toolbarbutton-1:hover > .toolbarbutton-icon,
+.toolbarbutton-1:hover > .toolbarbutton-badge-stack {
+    background: color-mix(in srgb, var(--denchu-text) 12%, transparent) !important;
+}
+.titlebar-close {
+    color: #e4b400 !important;
+}
+menupopup,
+panel {
+    --panel-shadow: 5px 6px 0 #17131cbb !important;
+}

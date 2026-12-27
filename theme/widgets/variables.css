@@ -1,0 +1,29 @@
+/* What denchu changes in Breeze: square corners, one-colour outlines, hard shadows. */
+:root {
+    --corner-radius: 0px;
+    --edge: modify-color(var(--window-text-color) set-alpha 0.62);
+    --hair: modify-color(var(--window-text-color) set-alpha 0.22);
+    --hard: modify-color(var(--window-text-color) set-alpha 0.85);
+    --blood: custom-color("kcolorscheme", "active", "window", "decoration", "focus");
+    --button-border: 1px solid var(--edge);
+    --button-border-highlight: 1px solid var(--blood);
+    --button-active-border-highlight-color: var(--blood);
+    --button-active-highlight-color: var(--highlight-color);
+    --button-shadow: 2px 2px 0px 0px var(--hard);
+    --focus-outline: 1px solid var(--blood);
+    --button-focus: 1px solid var(--blood);
+    --highlight-hover-color: modify-color(var(--window-text-color) set-alpha 0.09);
+    --focus-color: modify-color(var(--window-text-color) set-alpha 0.12);
+    --window-border-color: var(--hair);
+    --view-border-color: var(--edge);
+    --bar-active-border-color: var(--edge);
+    --bar-active-background-color: var(--view-background-color);
+    --bar-track-active-background-color: var(--highlight-color);
+    --bar-track-active-border-color: var(--highlight-color);
+    --bar-handle-size: 16px;
+    --scrollbar-size: 14px;
+    --popup-shadow-size: 8px;
+    --dialog-shadow: 8px 9px 0px 0px rgba(23, 19, 28, 0.8);
+    --tab-highlight-size: 3px;
+    --tab-background-color: var(--window-background-alternate-color);
+}

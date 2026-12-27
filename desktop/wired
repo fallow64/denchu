@@ -1,0 +1,60 @@
+#!/usr/bin/python3 -IS
+"""Prints what the shadows on the wallpaper contain: the names of some running programs, as JSON.
+
+Only names, process ids, and the numbers of the ports they are connected to. Never addresses, arguments or window titles.
+"""
+import json
+import os
+import re
+import subprocess
+
+MOST = 64
+BORING = {"sh", "bash", "ss", "wired", "python3", "(sd-pam)", "sleep"}
+
+
+def connected_ports():
+    """{process id: port} of programs that are talking to the network."""
+    command = ["ss", "-Htunp", "state", "established"]
+    try:
+        output = subprocess.run(command, capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+
+    ports = {}
+    for line in output.splitlines():
+        pid = re.search(r"pid=(\d+)", line)
+        columns = line.split()
+        if pid and len(columns) > 4:
+            ports.setdefault(pid[1], columns[4].rsplit(":", 1)[-1])
+    return ports
+
+
+def program_name(pid):
+    """None for kernel threads, and for programs that have just ended."""
+    try:
+        with open(f"/proc/{pid}/cmdline") as file:
+            if not file.read(1):
+                return None
+        with open(f"/proc/{pid}/comm") as file:
+            return file.read().strip().split("/")[0]
+    except OSError:
+        return None
+
+
+def main():
+    ports = connected_ports()
+
+    pids = {}  # one process for every name, preferably one that is connected
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        name = program_name(pid)
+        if name and name not in BORING and (name not in pids or pid in ports):
+            pids[name] = pid
+
+    programs = [{"name": name, "pid": pid, "port": ports.get(pid, "")} for name, pid in pids.items()]
+    programs.sort(key=lambda program: (not program["port"], -int(program["pid"])))  # connected first, then newest
+    programs = programs[:MOST]
+    programs.sort(key=lambda program: int(program["pid"]))
+    print(json.dumps(programs))
+
+
+main()

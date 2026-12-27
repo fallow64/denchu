@@ -1,0 +1,21 @@
+{
+  "name": "denchu-theme",
+  "displayName": "denchu",
+  "publisher": "denchu",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "denchu",
+        "uiTheme": "vs-dark",
+        "path": "./denchu.json"
+      }
+    ]
+  }
+}

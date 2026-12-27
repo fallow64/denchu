@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "name": "denchu",
+    "revision": 1
+  },
+  "editor-colors": {
+    "BackgroundColor": "#0f0e15",
+    "CodeFolding": "#191722",
+    "BracketMatching": "#3b2a3a",
+    "CurrentLine": "#191722",
+    "CurrentLineNumber": "#cc5a68",
+    "IconBorder": "#15141c",
+    "IndentationLine": "#3b2a3a",
+    "LineNumbers": "#767480",
+    "MarkBookmark": "#96aed6",
+    "MarkBreakpointActive": "#cc5a68",
+    "MarkBreakpointReached": "#d6ac30",
+    "MarkBreakpointDisabled": "#b795bd",
+    "MarkExecution": "#767480",
+    "MarkWarning": "#d6ac30",
+    "MarkError": "#cc5a68",
+    "ModifiedLines": "#d6ac30",
+    "ReplaceHighlight": "#8fbf97",
+    "SavedLines": "#8fbf97",
+    "SearchHighlight": "#e4b400",
+    "Separator": "#767480",
+    "SpellChecking": "#cc5a68",
+    "TabMarker": "#3b2a3a",
+    "TemplateBackground": "#15141c",
+    "TemplateFocusedPlaceholder": "#3b2a3a",
+    "TemplatePlaceholder": "#3b2a3a",
+    "TemplateReadOnlyPlaceholder": "#15141c",
+    "TextSelection": "#3b2a3a",
+    "WordWrapMarker": "#191722"
+  },
+  "text-styles": {
+    "Normal": {
+      "text-color": "#d8ddd4",
+      "selected-text-color": "#d8ddd4"
+    },
+    "Keyword": {
+      "text-color": "#cc5a68",
+      "selected-text-color": "#cc5a68",
+      "bold": true
+    },
+    "Function": {
+      "text-color": "#96aed6",
+      "selected-text-color": "#96aed6"
+    },
+    "Variable": {
+      "text-color": "#b795bd",
+      "selected-text-color": "#b795bd"
+    },
+    "ControlFlow": {
+      "text-color": "#cc5a68",
+      "selected-text-color": "#cc5a68",
+      "bold": true
+    },
+    "Operator": {
+      "text-color": "#767480",
+      "selected-text-color": "#767480"
+    },
+    "BuiltIn": {
+      "text-color": "#86b8ab",
+      "selected-text-color": "#86b8ab"
+    },
+    "Extension": {
+      "text-color": "#86b8ab",
+      "selected-text-color": "#86b8ab",
+      "bold": true
+    },
+    "Preprocessor": {
+      "text-color": "#d6ac30",
+      "selected-text-color": "#d6ac30"
+    },
+    "Attribute": {
+      "text-color": "#b795bd",
+      "selected-text-color": "#b795bd"
+    },
+    "Char": {
+      "text-color": "#8fbf97",
+      "selected-text-color": "#8fbf97"
+    },
+    "SpecialChar": {
+      "text-color": "#86b8ab",
+      "selected-text-color": "#86b8ab"
+    },
+    "String": {
+      "text-color": "#8fbf97",
+      "selected-text-color": "#8fbf97"
+    },
+    "VerbatimString": {
+      "text-color": "#8fbf97",
+      "selected-text-color": "#8fbf97"
+    },
+    "SpecialString": {
+      "text-color": "#8fbf97",
+      "selected-text-color": "#8fbf97"
+    },
+    "Import": {
+      "text-color": "#cc5a68",
+      "selected-text-color": "#cc5a68"
+    },
+    "DataType": {
+      "text-color": "#86b8ab",
+      "selected-text-color": "#86b8ab",
+      "bold": true
+    },
+    "DecVal": {
+      "text-color": "#d6ac30",
+      "selected-text-color": "#d6ac30"
+    },
+    "BaseN": {
+      "text-color": "#d6ac30",
+      "selected-text-color": "#d6ac30"
+    },
+    "Float": {
+      "text-color": "#d6ac30",
+      "selected-text-color": "#d6ac30"
+    },
+    "Constant": {
+      "text-color": "#d6ac30",
+      "selected-text-color": "#d6ac30",
+      "bold": true
+    },
+    "Comment": {
+      "text-color": "#767480",
+      "selected-text-color": "#767480",
+      "italic": true
+    },
+    "Documentation": {
+      "text-color": "#767480",
+      "selected-text-color": "#767480",
+      "italic": true
+    },
+    "Annotation": {
+      "text-color": "#86b8ab",
+      "selected-text-color": "#86b8ab"
+    },
+    "CommentVar": {
+      "text-color": "#b795bd",
+      "selected-text-color": "#b795bd"
+    },
+    "RegionMarker": {
+      "text-color": "#96aed6",
+      "selected-text-color": "#96aed6"
+    },
+    "Information": {
+      "text-color": "#d6ac30",
+      "selected-text-color": "#d6ac30"
+    },
+    "Warning": {
+      "text-color": "#cc5a68",
+      "selected-text-color": "#cc5a68"
+    },
+    "Alert": {
+      "text-color": "#cc5a68",
+      "selected-text-color": "#cc5a68",
+      "bold": true
+    },
+    "Error": {
+      "text-color": "#cc5a68",
+      "selected-text-color": "#cc5a68"
+    },
+    "Others": {
+      "text-color": "#8fbf97",
+      "selected-text-color": "#8fbf97"
+    }
+  }
+}

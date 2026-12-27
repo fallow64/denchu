@@ -1,0 +1,304 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="600" viewBox="0 0 200 600">
+  <g id="normal-topleft">
+    <rect x="0" y="0" width="5" height="5" fill="#201e2a"/>
+    <rect x="0" y="0" width="5" height="1.4" fill="#aaadaa"/>
+    <rect x="0" y="0" width="1.4" height="5" fill="#aaadaa"/>
+  </g>
+  <g id="normal-top">
+    <rect x="5" y="0" width="30" height="5" fill="#201e2a"/>
+    <rect x="5" y="0" width="30" height="1.4" fill="#aaadaa"/>
+  </g>
+  <g id="normal-topright">
+    <rect x="35" y="0" width="5" height="5" fill="#201e2a"/>
+    <rect x="35" y="0" width="5" height="1.4" fill="#aaadaa"/>
+    <rect x="38.6" y="0" width="1.4" height="5" fill="#aaadaa"/>
+  </g>
+  <g id="normal-left">
+    <rect x="0" y="5" width="5" height="30" fill="#201e2a"/>
+    <rect x="0" y="5" width="1.4" height="30" fill="#aaadaa"/>
+  </g>
+  <g id="normal-center">
+    <rect x="5" y="5" width="30" height="30" fill="#201e2a"/>
+  </g>
+  <g id="normal-right">
+    <rect x="35" y="5" width="5" height="30" fill="#201e2a"/>
+    <rect x="38.6" y="5" width="1.4" height="30" fill="#aaadaa"/>
+  </g>
+  <g id="normal-bottomleft">
+    <rect x="0" y="35" width="5" height="5" fill="#201e2a"/>
+    <rect x="0" y="38.6" width="5" height="1.4" fill="#aaadaa"/>
+    <rect x="0" y="35" width="1.4" height="5" fill="#aaadaa"/>
+  </g>
+  <g id="normal-bottom">
+    <rect x="5" y="35" width="30" height="5" fill="#201e2a"/>
+    <rect x="5" y="38.6" width="30" height="1.4" fill="#aaadaa"/>
+  </g>
+  <g id="normal-bottomright">
+    <rect x="35" y="35" width="5" height="5" fill="#201e2a"/>
+    <rect x="35" y="38.6" width="5" height="1.4" fill="#aaadaa"/>
+    <rect x="38.6" y="35" width="1.4" height="5" fill="#aaadaa"/>
+  </g>
+  <rect id="normal-hint-top-margin" x="100" y="0" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="normal-hint-bottom-margin" x="100" y="0" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="normal-hint-left-margin" x="100" y="0" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="normal-hint-right-margin" x="100" y="0" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <g id="pressed-topleft">
+    <rect x="0" y="70" width="5" height="5" fill="#642032"/>
+    <rect x="0" y="70" width="5" height="1.4" fill="#642032"/>
+    <rect x="0" y="70" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <g id="pressed-top">
+    <rect x="5" y="70" width="30" height="5" fill="#642032"/>
+    <rect x="5" y="70" width="30" height="1.4" fill="#642032"/>
+  </g>
+  <g id="pressed-topright">
+    <rect x="35" y="70" width="5" height="5" fill="#642032"/>
+    <rect x="35" y="70" width="5" height="1.4" fill="#642032"/>
+    <rect x="38.6" y="70" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <g id="pressed-left">
+    <rect x="0" y="75" width="5" height="30" fill="#642032"/>
+    <rect x="0" y="75" width="1.4" height="30" fill="#642032"/>
+  </g>
+  <g id="pressed-center">
+    <rect x="5" y="75" width="30" height="30" fill="#642032"/>
+  </g>
+  <g id="pressed-right">
+    <rect x="35" y="75" width="5" height="30" fill="#642032"/>
+    <rect x="38.6" y="75" width="1.4" height="30" fill="#642032"/>
+  </g>
+  <g id="pressed-bottomleft">
+    <rect x="0" y="105" width="5" height="5" fill="#642032"/>
+    <rect x="0" y="108.6" width="5" height="1.4" fill="#642032"/>
+    <rect x="0" y="105" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <g id="pressed-bottom">
+    <rect x="5" y="105" width="30" height="5" fill="#642032"/>
+    <rect x="5" y="108.6" width="30" height="1.4" fill="#642032"/>
+  </g>
+  <g id="pressed-bottomright">
+    <rect x="35" y="105" width="5" height="5" fill="#642032"/>
+    <rect x="35" y="108.6" width="5" height="1.4" fill="#642032"/>
+    <rect x="38.6" y="105" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <rect id="pressed-hint-top-margin" x="100" y="70" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="pressed-hint-bottom-margin" x="100" y="70" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="pressed-hint-left-margin" x="100" y="70" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="pressed-hint-right-margin" x="100" y="70" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <g id="hover-topleft">
+    <rect x="0" y="140" width="5" height="5" fill="#201e2a"/>
+    <rect x="0" y="140" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="0" y="140" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="hover-top">
+    <rect x="5" y="140" width="30" height="5" fill="#201e2a"/>
+    <rect x="5" y="140" width="30" height="1.4" fill="#cc5a68"/>
+  </g>
+  <g id="hover-topright">
+    <rect x="35" y="140" width="5" height="5" fill="#201e2a"/>
+    <rect x="35" y="140" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="38.6" y="140" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="hover-left">
+    <rect x="0" y="145" width="5" height="30" fill="#201e2a"/>
+    <rect x="0" y="145" width="1.4" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="hover-center">
+    <rect x="5" y="145" width="30" height="30" fill="#201e2a"/>
+  </g>
+  <g id="hover-right">
+    <rect x="35" y="145" width="5" height="30" fill="#201e2a"/>
+    <rect x="38.6" y="145" width="1.4" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="hover-bottomleft">
+    <rect x="0" y="175" width="5" height="5" fill="#201e2a"/>
+    <rect x="0" y="178.6" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="0" y="175" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="hover-bottom">
+    <rect x="5" y="175" width="30" height="5" fill="#201e2a"/>
+    <rect x="5" y="178.6" width="30" height="1.4" fill="#cc5a68"/>
+  </g>
+  <g id="hover-bottomright">
+    <rect x="35" y="175" width="5" height="5" fill="#201e2a"/>
+    <rect x="35" y="178.6" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="38.6" y="175" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <rect id="hover-hint-top-margin" x="100" y="140" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="hover-hint-bottom-margin" x="100" y="140" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="hover-hint-left-margin" x="100" y="140" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="hover-hint-right-margin" x="100" y="140" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <g id="focus-topleft">
+    <rect x="0" y="210" width="5" height="5" fill="#201e2a"/>
+    <rect x="0" y="210" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="0" y="210" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="focus-top">
+    <rect x="5" y="210" width="30" height="5" fill="#201e2a"/>
+    <rect x="5" y="210" width="30" height="1.4" fill="#cc5a68"/>
+  </g>
+  <g id="focus-topright">
+    <rect x="35" y="210" width="5" height="5" fill="#201e2a"/>
+    <rect x="35" y="210" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="38.6" y="210" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="focus-left">
+    <rect x="0" y="215" width="5" height="30" fill="#201e2a"/>
+    <rect x="0" y="215" width="1.4" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="focus-center">
+    <rect x="5" y="215" width="30" height="30" fill="#201e2a"/>
+  </g>
+  <g id="focus-right">
+    <rect x="35" y="215" width="5" height="30" fill="#201e2a"/>
+    <rect x="38.6" y="215" width="1.4" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="focus-bottomleft">
+    <rect x="0" y="245" width="5" height="5" fill="#201e2a"/>
+    <rect x="0" y="248.6" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="0" y="245" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="focus-bottom">
+    <rect x="5" y="245" width="30" height="5" fill="#201e2a"/>
+    <rect x="5" y="248.6" width="30" height="1.4" fill="#cc5a68"/>
+  </g>
+  <g id="focus-bottomright">
+    <rect x="35" y="245" width="5" height="5" fill="#201e2a"/>
+    <rect x="35" y="248.6" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="38.6" y="245" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <rect id="focus-hint-top-margin" x="100" y="210" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="focus-hint-bottom-margin" x="100" y="210" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="focus-hint-left-margin" x="100" y="210" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="focus-hint-right-margin" x="100" y="210" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <g id="toolbutton-hover-topleft">
+    <rect x="0" y="280" width="5" height="5" fill="#25242b"/>
+    <rect x="0" y="280" width="5" height="1.4" fill="#d8ddd4"/>
+    <rect x="0" y="280" width="1.4" height="5" fill="#d8ddd4"/>
+  </g>
+  <g id="toolbutton-hover-top">
+    <rect x="5" y="280" width="30" height="5" fill="#25242b"/>
+    <rect x="5" y="280" width="30" height="1.4" fill="#d8ddd4"/>
+  </g>
+  <g id="toolbutton-hover-topright">
+    <rect x="35" y="280" width="5" height="5" fill="#25242b"/>
+    <rect x="35" y="280" width="5" height="1.4" fill="#d8ddd4"/>
+    <rect x="38.6" y="280" width="1.4" height="5" fill="#d8ddd4"/>
+  </g>
+  <g id="toolbutton-hover-left">
+    <rect x="0" y="285" width="5" height="30" fill="#25242b"/>
+    <rect x="0" y="285" width="1.4" height="30" fill="#d8ddd4"/>
+  </g>
+  <g id="toolbutton-hover-center">
+    <rect x="5" y="285" width="30" height="30" fill="#25242b"/>
+  </g>
+  <g id="toolbutton-hover-right">
+    <rect x="35" y="285" width="5" height="30" fill="#25242b"/>
+    <rect x="38.6" y="285" width="1.4" height="30" fill="#d8ddd4"/>
+  </g>
+  <g id="toolbutton-hover-bottomleft">
+    <rect x="0" y="315" width="5" height="5" fill="#25242b"/>
+    <rect x="0" y="318.6" width="5" height="1.4" fill="#d8ddd4"/>
+    <rect x="0" y="315" width="1.4" height="5" fill="#d8ddd4"/>
+  </g>
+  <g id="toolbutton-hover-bottom">
+    <rect x="5" y="315" width="30" height="5" fill="#25242b"/>
+    <rect x="5" y="318.6" width="30" height="1.4" fill="#d8ddd4"/>
+  </g>
+  <g id="toolbutton-hover-bottomright">
+    <rect x="35" y="315" width="5" height="5" fill="#25242b"/>
+    <rect x="35" y="318.6" width="5" height="1.4" fill="#d8ddd4"/>
+    <rect x="38.6" y="315" width="1.4" height="5" fill="#d8ddd4"/>
+  </g>
+  <rect id="toolbutton-hover-hint-top-margin" x="100" y="280" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-hover-hint-bottom-margin" x="100" y="280" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-hover-hint-left-margin" x="100" y="280" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-hover-hint-right-margin" x="100" y="280" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <g id="toolbutton-pressed-topleft">
+    <rect x="0" y="350" width="5" height="5" fill="#642032"/>
+    <rect x="0" y="350" width="5" height="1.4" fill="#642032"/>
+    <rect x="0" y="350" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-top">
+    <rect x="5" y="350" width="30" height="5" fill="#642032"/>
+    <rect x="5" y="350" width="30" height="1.4" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-topright">
+    <rect x="35" y="350" width="5" height="5" fill="#642032"/>
+    <rect x="35" y="350" width="5" height="1.4" fill="#642032"/>
+    <rect x="38.6" y="350" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-left">
+    <rect x="0" y="355" width="5" height="30" fill="#642032"/>
+    <rect x="0" y="355" width="1.4" height="30" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-center">
+    <rect x="5" y="355" width="30" height="30" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-right">
+    <rect x="35" y="355" width="5" height="30" fill="#642032"/>
+    <rect x="38.6" y="355" width="1.4" height="30" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-bottomleft">
+    <rect x="0" y="385" width="5" height="5" fill="#642032"/>
+    <rect x="0" y="388.6" width="5" height="1.4" fill="#642032"/>
+    <rect x="0" y="385" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-bottom">
+    <rect x="5" y="385" width="30" height="5" fill="#642032"/>
+    <rect x="5" y="388.6" width="30" height="1.4" fill="#642032"/>
+  </g>
+  <g id="toolbutton-pressed-bottomright">
+    <rect x="35" y="385" width="5" height="5" fill="#642032"/>
+    <rect x="35" y="388.6" width="5" height="1.4" fill="#642032"/>
+    <rect x="38.6" y="385" width="1.4" height="5" fill="#642032"/>
+  </g>
+  <rect id="toolbutton-pressed-hint-top-margin" x="100" y="350" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-pressed-hint-bottom-margin" x="100" y="350" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-pressed-hint-left-margin" x="100" y="350" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-pressed-hint-right-margin" x="100" y="350" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <g id="toolbutton-focus-topleft">
+    <rect x="0" y="420" width="5" height="5" fill="#15141c"/>
+    <rect x="0" y="420" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="0" y="420" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="toolbutton-focus-top">
+    <rect x="5" y="420" width="30" height="5" fill="#15141c"/>
+    <rect x="5" y="420" width="30" height="1.4" fill="#cc5a68"/>
+  </g>
+  <g id="toolbutton-focus-topright">
+    <rect x="35" y="420" width="5" height="5" fill="#15141c"/>
+    <rect x="35" y="420" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="38.6" y="420" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="toolbutton-focus-left">
+    <rect x="0" y="425" width="5" height="30" fill="#15141c"/>
+    <rect x="0" y="425" width="1.4" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="toolbutton-focus-center">
+    <rect x="5" y="425" width="30" height="30" fill="#15141c"/>
+  </g>
+  <g id="toolbutton-focus-right">
+    <rect x="35" y="425" width="5" height="30" fill="#15141c"/>
+    <rect x="38.6" y="425" width="1.4" height="30" fill="#cc5a68"/>
+  </g>
+  <g id="toolbutton-focus-bottomleft">
+    <rect x="0" y="455" width="5" height="5" fill="#15141c"/>
+    <rect x="0" y="458.6" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="0" y="455" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <g id="toolbutton-focus-bottom">
+    <rect x="5" y="455" width="30" height="5" fill="#15141c"/>
+    <rect x="5" y="458.6" width="30" height="1.4" fill="#cc5a68"/>
+  </g>
+  <g id="toolbutton-focus-bottomright">
+    <rect x="35" y="455" width="5" height="5" fill="#15141c"/>
+    <rect x="35" y="458.6" width="5" height="1.4" fill="#cc5a68"/>
+    <rect x="38.6" y="455" width="1.4" height="5" fill="#cc5a68"/>
+  </g>
+  <rect id="toolbutton-focus-hint-top-margin" x="100" y="420" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-focus-hint-bottom-margin" x="100" y="420" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-focus-hint-left-margin" x="100" y="420" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+  <rect id="toolbutton-focus-hint-right-margin" x="100" y="420" width="5" height="5" fill="#f0f" fill-opacity="0"/>
+</svg>

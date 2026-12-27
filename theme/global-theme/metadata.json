@@ -1,0 +1,10 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.denchu.desktop",
+    "Name": "denchū",
+    "Description": "no matter where you are, everyone is on the same wire",
+    "License": "GPL-3.0-or-later"
+  },
+  "X-Plasma-APIVersion": "2"
+}

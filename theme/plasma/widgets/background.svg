@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <g id="topleft">
+    <rect x="0" y="0" width="8" height="8" fill="#15141c"/>
+    <rect x="0" y="0" width="8" height="2" fill="#d8ddd4"/>
+    <rect x="0" y="0" width="2" height="8" fill="#d8ddd4"/>
+  </g>
+  <g id="top">
+    <rect x="8" y="0" width="40" height="8" fill="#15141c"/>
+    <rect x="8" y="0" width="40" height="2" fill="#d8ddd4"/>
+  </g>
+  <g id="topright">
+    <rect x="48" y="0" width="8" height="8" fill="#15141c"/>
+    <rect x="48" y="0" width="8" height="2" fill="#d8ddd4"/>
+    <rect x="54" y="0" width="2" height="8" fill="#d8ddd4"/>
+  </g>
+  <g id="left">
+    <rect x="0" y="8" width="8" height="40" fill="#15141c"/>
+    <rect x="0" y="8" width="2" height="40" fill="#d8ddd4"/>
+  </g>
+  <g id="center">
+    <rect x="8" y="8" width="40" height="40" fill="#15141c"/>
+  </g>
+  <g id="right">
+    <rect x="48" y="8" width="8" height="40" fill="#15141c"/>
+    <rect x="54" y="8" width="2" height="40" fill="#d8ddd4"/>
+  </g>
+  <g id="bottomleft">
+    <rect x="0" y="48" width="8" height="8" fill="#15141c"/>
+    <rect x="0" y="54" width="8" height="2" fill="#d8ddd4"/>
+    <rect x="0" y="48" width="2" height="8" fill="#d8ddd4"/>
+  </g>
+  <g id="bottom">
+    <rect x="8" y="48" width="40" height="8" fill="#15141c"/>
+    <rect x="8" y="54" width="40" height="2" fill="#d8ddd4"/>
+  </g>
+  <g id="bottomright">
+    <rect x="48" y="48" width="8" height="8" fill="#15141c"/>
+    <rect x="48" y="54" width="8" height="2" fill="#d8ddd4"/>
+    <rect x="54" y="48" width="2" height="8" fill="#d8ddd4"/>
+  </g>
+  <rect id="hint-top-margin" x="100" y="0" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+  <rect id="hint-bottom-margin" x="100" y="0" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+  <rect id="hint-left-margin" x="100" y="0" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+  <rect id="hint-right-margin" x="100" y="0" width="8" height="8" fill="#f0f" fill-opacity="0"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "NoDefaultBookmarks": true,
+    "DisplayBookmarksToolbar": "never",
+    "UserMessaging": {
+      "SkipOnboarding": true,
+      "FeatureRecommendations": false,
+      "ExtensionRecommendations": false
+    },
+    "SkipTermsOfUse": true
+  }
+}

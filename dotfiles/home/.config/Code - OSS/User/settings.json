@@ -1,0 +1,14 @@
+{
+  "workbench.colorTheme": "denchu",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "editor.fontFamily": "'BIZ UDGothic', monospace",
+  "editor.fontSize": 15,
+  "editor.lineHeight": 1.6,
+  "terminal.integrated.fontFamily": "'BIZ UDGothic'",
+  "window.titleBarStyle": "native",
+  "window.menuBarVisibility": "compact",
+  "workbench.startupEditor": "none",
+  "editor.minimap.enabled": false,
+  "telemetry.telemetryLevel": "off",
+  "chat.disableAIFeatures": true
+}

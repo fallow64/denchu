@@ -1,0 +1,55 @@
+/* GTK apps: square corners and hard shadows. The colours come from the KDE colour scheme. */
+* {
+    border-radius: 0;
+}
+button {
+    box-shadow: 2px 2px 0 0 alpha(currentColor, 0.8);
+    border: 1px solid alpha(currentColor, 0.62);
+    background-image: none;
+    text-shadow: none;
+    transition: none;
+    margin-bottom: 1px;
+}
+button:active,
+button:checked {
+    box-shadow: none;
+    background-color: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}
+button.flat,
+headerbar button,
+.titlebar button,
+button.image-button.flat,
+stackswitcher button,
+scrollbar button {
+    box-shadow: none;
+}
+headerbar button,
+button.flat {
+    border-color: transparent;
+}
+headerbar,
+.titlebar {
+    box-shadow: none;
+    border-bottom: 1px solid alpha(currentColor, 0.2);
+    background-image: none;
+}
+entry {
+    box-shadow: none;
+    border: 1px solid alpha(currentColor, 0.62);
+}
+popover > contents,
+menu,
+.menu {
+    border: 1px solid alpha(currentColor, 0.85);
+    box-shadow: 5px 6px 0 0 rgba(23, 19, 28, 0.75);
+}
+switch slider,
+scale slider,
+scrollbar slider {
+    border-radius: 0;
+}
+window.csd,
+window.solid-csd {
+    border-radius: 0;
+}

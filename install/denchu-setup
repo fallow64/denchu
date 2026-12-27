@@ -1,0 +1,25 @@
+#!/bin/bash
+# Sets up the current user. Safe to run again: it puts the bar, the theme and the app settings back to the defaults.
+#
+#   denchu-setup
+#   denchu-setup --first-login     what runs at every login, and only does something at the first
+state=~/.local/state
+mkdir -p "$state"
+
+if [ "${1:-}" = --first-login ] && [ -e "$state/denchu-setup-done" ]; then
+    exit 0
+fi
+
+# The ready-made VM image did this part while it was built.
+if [ "${1:-}" != --first-login ] || [ ! -e "$state/denchu-user-ready" ]; then
+    /usr/lib/denchu/user-setup.sh
+    plasma-apply-lookandfeel -a org.denchu.desktop >/dev/null 2>&1
+    for attempt in $(seq 40); do     # the desktop may still be starting
+        gdbus call --session -d org.kde.plasmashell -o /PlasmaShell -m org.kde.PlasmaShell.evaluateScript \
+            "$(cat /usr/share/denchu/layout.js)" >/dev/null 2>&1 && break
+        sleep .5
+    done
+    gdbus call --session -d org.kde.KWin -o /KWin -m org.kde.KWin.reconfigure >/dev/null 2>&1
+fi
+
+touch "$state/denchu-setup-done"

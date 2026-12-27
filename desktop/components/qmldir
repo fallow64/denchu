@@ -1,0 +1,10 @@
+module org.denchu
+singleton Wire 1.0 Wire.qml
+Town 1.0 Town.qml
+Crow 1.0 Crow.qml
+Plate 1.0 Plate.qml
+Flock 1.0 Flock.qml
+NamePlate 1.0 NamePlate.qml
+BigClock 1.0 BigClock.qml
+SmallButton 1.0 SmallButton.qml
+RunningNames 1.0 RunningNames.qml

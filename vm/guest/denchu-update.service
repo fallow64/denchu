@@ -1,0 +1,13 @@
+# Exists only while the VM runs; denchu.sh passes it in at every start.
+[Unit]
+Description=Install denchu from the host, if it changed
+After=local-fs.target systemd-tmpfiles-setup.service
+# the boot animation keeps running until this is done
+Before=sddm.service plymouth-quit.service plymouth-quit-wait.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=180
+ExecStart=/usr/bin/mount --mkdir -t 9p -o ro,trans=virtio,version=9p2000.L denchu /run/denchu
+ExecStart=/usr/bin/bash /run/denchu/install/update.sh @VERSION@
+ExecStartPost=-/usr/bin/umount /run/denchu

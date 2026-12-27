@@ -1,0 +1,18 @@
+# compiled things, logs and the key of development images
+/build/
+
+# the virtual machine: its disk, firmware settings and control sockets
+/vm/*.qcow2
+/vm/*.raw
+/vm/vars.fd
+/vm/serial.log
+/vm/*.sock
+
+# files exchanged with the virtual machine
+/shared/
+
+# editors and Python
+/.vscode/
+/.idea/
+__pycache__/
+*.swp

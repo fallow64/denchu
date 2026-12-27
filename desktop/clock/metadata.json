@@ -1,0 +1,1 @@
+{ "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0",  "KPlugin": { "Id": "org.denchu.address", "Name": "denchū address", "Description": "Date and time as a street address plate", "Category": "System Information", "Icon": "network-wired", "License": "GPL-3.0-or-later" } }

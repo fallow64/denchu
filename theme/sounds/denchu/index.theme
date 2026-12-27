@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=denchu
+Comment=transformer hum and crossing birds
+Inherits=ocean,freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

@@ -1,0 +1,10 @@
+{
+  "KPackageStructure": "Plasma/Shell",
+  "KPlugin": {
+    "Id": "org.denchu.shell",
+    "Name": "dench\u016b lock screen",
+    "Description": "Only the lock screen; everything else falls back to Plasma's own shell",
+    "License": "GPL-3.0-or-later"
+  },
+  "X-Plasma-APIVersion": "2"
+}

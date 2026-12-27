@@ -1,0 +1,51 @@
+[general]
+live_config_reload = true
+
+[terminal.shell]
+program = "/usr/bin/fish"
+
+[window]
+padding = { x = 16, y = 14 }
+dimensions = { columns = 104, lines = 28 }
+dynamic_padding = true
+
+[font]
+size = 12.5
+normal = { family = "BIZ UDGothic", style = "Regular" }
+bold = { family = "BIZ UDGothic", style = "Bold" }
+offset = { x = 0, y = 3 }
+
+[cursor]
+style = { shape = "Block", blinking = "On" }
+
+[colors.primary]
+background = "#15141c"
+foreground = "#d8ddd4"
+
+[colors.cursor]
+text = "#17131c"
+cursor = "#e4b400"
+
+[colors.selection]
+text = "#eef1ec"
+background = "#5a2f45"
+
+[colors.normal]
+black = "#2a2030"
+red = "#cc5a68"
+green = "#8fbf97"
+yellow = "#d6ac30"
+blue = "#96aed6"
+magenta = "#b795bd"
+cyan = "#86b8ab"
+white = "#c8cec4"
+
+[colors.bright]
+black = "#6a6272"
+red = "#e26870"
+green = "#a0ccac"
+yellow = "#f0ce60"
+blue = "#b0c4e4"
+magenta = "#cbacd0"
+cyan = "#a0ccc2"
+white = "#eef1ec"

@@ -1,0 +1,10 @@
+/* Firefox's own pages, like the settings. */
+@-moz-document url-prefix(about:) {
+    :root {
+        --in-content-page-background: #15141c !important;
+        --background-color-canvas: #15141c !important;
+        --color-accent-primary: #cc5a68 !important;
+        --border-radius-small: 0 !important;
+        --border-radius-medium: 0 !important;
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "KPackageStructure": "Plasma/Theme",
+  "KPlugin": {
+    "Id": "denchu",
+    "Name": "denchū",
+    "License": "GPL-3.0-or-later"
+  },
+  "X-Plasma-API": "5.0"
+}

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=denchu
+Description=birds arrive while the machine wakes up
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/denchu
+ScriptFile=/usr/share/plymouth/themes/denchu/denchu.script

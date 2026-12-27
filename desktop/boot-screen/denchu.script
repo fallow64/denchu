@@ -1,0 +1,97 @@
+# The boot screen: one wire, and birds that come and sit on it while the system starts.
+
+Window.SetBackgroundTopColor(0.082, 0.062, 0.102);
+Window.SetBackgroundBottomColor(0.105, 0.075, 0.130);
+width = Window.GetWidth();
+height = Window.GetHeight();
+
+dot = Image("dot.png");
+sitting = Image("bird.png");
+wings_up = Image("up.png");
+wings_down = Image("down.png");
+
+# ---------------------------------------------------------------- the wire, out of straight pieces
+
+PIECES = 60;
+
+fun wire_y(t) {
+    return height * 0.40 + 4 * height * 0.10 * t * (1 - t);
+}
+
+for (i = 0; i < PIECES; i++) {
+    from = i / PIECES;
+    to = (i + 1) / PIECES;
+    dx = width / PIECES;
+    dy = wire_y(to) - wire_y(from);
+    length = Math.Sqrt(dx * dx + dy * dy) + 2;
+    image = dot.Scale(length, 3).Rotate(Math.ATan2(dy, dx));
+
+    piece[i] = Sprite(image);
+    piece[i].SetX(from * width + dx / 2 - image.GetWidth() / 2);
+    piece[i].SetY((wire_y(from) + wire_y(to)) / 2 - image.GetHeight() / 2);
+    piece[i].SetOpacity(0.85);
+}
+
+# ---------------------------------------------------------------- the birds
+
+BIRDS = 9;
+FRAMES_BETWEEN_BIRDS = 9;
+
+for (i = 0; i < BIRDS; i++) {
+    bird[i].sprite = Sprite();
+    bird[i].sprite.SetOpacity(0);
+    bird[i].seat = 0.16 + i * 0.079 + ((i * 7) % 3) * 0.010;   # along the wire, not quite evenly spaced
+    bird[i].progress = 0;                                      # 1 = sitting
+}
+
+frame = 0;
+
+fun move_bird(i) {
+    bird[i].progress += 0.035;
+    if (bird[i].progress > 1) bird[i].progress = 1;
+
+    to_go = (1 - bird[i].progress) * (1 - bird[i].progress);   # it slows down towards the end
+    if (bird[i].progress == 1) bird[i].sprite.SetImage(sitting);
+    else if (Math.Int(frame / 4) % 2 == 0) bird[i].sprite.SetImage(wings_up);
+    else bird[i].sprite.SetImage(wings_down);
+
+    bird[i].sprite.SetOpacity(1);
+    bird[i].sprite.SetX(bird[i].seat * width - sitting.GetWidth() / 2 + to_go * width * 0.4);
+    bird[i].sprite.SetY(wire_y(bird[i].seat) - sitting.GetHeight() + 5 - to_go * height * 0.35);
+}
+
+fun refresh() {
+    frame++;
+    for (i = 0; i < BIRDS; i++) {
+        has_started = frame >= (i + 1) * FRAMES_BETWEEN_BIRDS;
+        if (has_started && bird[i].progress < 1) move_bird(i);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# ---------------------------------------------------------------- text below the wire
+
+line = Sprite();
+
+fun show(text) {
+    image = Image.Text(text, 0.87, 0.90, 0.86, 1, "BIZ UDPGothic 16");
+    line.SetImage(image);
+    line.SetX(width / 2 - image.GetWidth() / 2);
+    line.SetY(height * 0.72);
+}
+
+# for a disk password
+fun ask_password(prompt, typed) {
+    text = prompt;
+    for (i = 0; i < typed; i++) text = text + " .";
+    show(text);
+}
+Plymouth.SetDisplayPasswordFunction(ask_password);
+
+fun ask_nothing() {
+    show("");
+}
+Plymouth.SetDisplayNormalFunction(ask_nothing);
+
+# update.sh says what it is doing
+Plymouth.SetMessageFunction(show);

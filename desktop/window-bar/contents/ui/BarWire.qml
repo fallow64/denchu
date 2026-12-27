@@ -1,0 +1,75 @@
+import QtQuick
+import QtQuick.Shapes
+
+// The wire that runs along the bottom of the bar. It sags under the window that you are using.
+Shape {
+    id: wire
+
+    property bool sagging: false
+    property real weightCenter: 0
+    property real weightWidth: 0
+
+    readonly property real restingY: height - 7
+
+    // the bend: from `bendStart` down to (`middle`, `lowest`) and back up to `bendEnd`
+    property real middle: weightCenter
+    property real reach: weightWidth / 2 + 26
+    property real sag: sagging ? 5 : 0
+    readonly property real bendStart: Math.max(0, middle - reach)
+    readonly property real bendEnd: Math.min(width, middle + reach)
+    readonly property real lowest: restingY + sag
+
+    preferredRendererType: Shape.CurveRenderer
+
+    Behavior on middle {
+        NumberAnimation {
+            duration: 260
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on reach {
+        NumberAnimation {
+            duration: 260
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on sag {
+        NumberAnimation {
+            duration: 420
+            easing.type: Easing.OutBack
+        }
+    }
+
+    ShapePath {
+        strokeColor: "#8a8899"
+        strokeWidth: 1.6
+        fillColor: "transparent"
+        startX: 0
+        startY: wire.restingY
+
+        PathLine {
+            x: wire.bendStart
+            y: wire.restingY
+        }
+        PathCubic {
+            x: wire.middle
+            y: wire.lowest
+            control1X: (wire.bendStart + wire.middle) / 2
+            control1Y: wire.restingY
+            control2X: (wire.bendStart + wire.middle) / 2
+            control2Y: wire.lowest
+        }
+        PathCubic {
+            x: wire.bendEnd
+            y: wire.restingY
+            control1X: (wire.middle + wire.bendEnd) / 2
+            control1Y: wire.lowest
+            control2X: (wire.middle + wire.bendEnd) / 2
+            control2Y: wire.restingY
+        }
+        PathLine {
+            x: wire.width
+            y: wire.restingY
+        }
+    }
+}

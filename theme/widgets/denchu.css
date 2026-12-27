@@ -1,0 +1,86 @@
+/* ink on enamel: square corners, one-colour outlines, hard shadows. pressing a button pushes it into its shadow. */
+button:pressed,
+combobox:pressed,
+delaybutton:pressed,
+toolbutton.raised:pressed,
+toolbutton:pressed,
+button.flat:pressed {
+    color: var(--highlight-text-color);
+    icon-color: var(--highlight-text-color);
+    border-color: var(--highlight-color);
+}
+roundbutton {
+    border-radius: 0px;
+}
+toolbutton:hovered,
+button.flat:hovered {
+    border: 1px solid var(--edge);
+    background-color: var(--focus-color);
+}
+toolbutton:checked {
+    background-color: var(--focus-color);
+    border: 1px solid var(--edge);
+}
+slider > handle,
+rangeslider > handle {
+    border-radius: 0px;
+    box-shadow: 2px 2px 0px 0px var(--hard);
+}
+slider.horizontal > handle,
+rangeslider.horizontal > handle {
+    width: 10px;
+}
+scrollbar {
+    padding: 3px;
+}
+scrollbar.vertical {
+    border-left: 1px solid var(--hair);
+}
+scrollbar.horizontal {
+    border-top: 1px solid var(--hair);
+}
+scrollbar > handle {
+    border-radius: 0px;
+    background-color: modify-color(var(--window-text-color) set-alpha 0.38);
+    border: none;
+}
+scrollbar > handle:hovered,
+scrollbar > handle:pressed {
+    background-color: var(--highlight-color);
+    border: none;
+}
+menu,
+popup {
+    border: 1px solid var(--hard);
+    box-shadow: 5px 6px 0px 0px rgba(23, 19, 28, 0.75);
+}
+menuitem:hovered,
+menuitem.with-submenu:highlighted,
+menubaritem:hovered,
+menubaritem:highlighted {
+    background-color: var(--highlight-color);
+    color: var(--highlight-text-color);
+    icon-color: var(--highlight-text-color);
+    border: none;
+}
+itemviewitem:hovered,
+itemdelegate:hovered {
+    border: none;
+    background-color: var(--highlight-hover-color);
+}
+itemviewitem:highlighted,
+itemviewitem:pressed,
+itemdelegate:highlighted,
+itemdelegate:pressed {
+    border: none;
+    background-color: var(--highlight-color);
+    color: var(--highlight-text-color);
+}
+tooltip {
+    border: none;
+    box-shadow: 4px 4px 0px 0px var(--blood);
+}
+tabbutton:checked,
+tabbutton:highlighted {
+    font-weight: bold;
+}
