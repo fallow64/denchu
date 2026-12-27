@@ -6,7 +6,8 @@
 #   DEV=1 vm/image/build.sh             adds an SSH server that accepts build/vmkey, and sudo without a password, for the scripts
 #                                 in vm/dev/. Do not give such an image to anyone.
 #
-# Spotify is not in the official repositories. If you have built its package (vm/dev/aur.sh does that), put it in build/aurpkg.
+# VS Code and Spotify are not in the official repositories. Packages of them in build/aurpkg are installed as well;
+# vm/dev/aur.sh makes those.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 

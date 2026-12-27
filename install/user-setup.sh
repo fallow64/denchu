@@ -113,6 +113,10 @@ set_in konsolerc MainWindow MenuBar Disabled
 set_in konsolerc KonsoleWindow RememberWindowSize false
 set_in kwalletrc Wallet "First Use" false
 
+# VS Code: only if you have no settings of your own
+vscode=~/.config/Code/User/settings.json
+[ -e $vscode ] || install -Dm644 $shipped/vscode-settings.json $vscode
+
 # Print Screen saves straight away. In the VM, ~/Shared is a folder of the real computer.
 if [ -d ~/Shared ]; then
     set_in spectaclerc ImageSave imageSaveLocation "file://$HOME/Shared/"

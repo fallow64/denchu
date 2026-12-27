@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"><kcfgfile name=""/><group name="General">
-<entry name="dial" type="StringList"><default>firefox.desktop,org.kde.dolphin.desktop,Alacritty.desktop,code-oss.desktop,discord.desktop,spotify.desktop,org.kde.kate.desktop,systemsettings.desktop</default></entry>
+<entry name="dial" type="StringList"><default>firefox.desktop,org.kde.dolphin.desktop,Alacritty.desktop,com.microsoft.VSCode.desktop,discord.desktop,spotify.desktop,org.kde.kate.desktop,systemsettings.desktop</default></entry>
 </group></kcfg>

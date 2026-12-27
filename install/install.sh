@@ -94,9 +94,7 @@ install -Dm644 desktop/layout.js $share/denchu/layout.js
 install -Dm755 install/user-setup.sh $library/user-setup.sh
 install -Dm755 install/denchu-setup /usr/bin/denchu-setup
 install -Dm644 -t /etc/xdg/autostart install/denchu-first-run.desktop
-if [ -d /usr/lib/code/extensions ]; then
-    put dotfiles/vscode/ /usr/lib/code/extensions/denchu-theme/
-fi
+put dotfiles/vscode/ /usr/share/code/resources/app/extensions/denchu-theme/     # also works if VS Code is installed later
 if [ -d /usr/lib/firefox ]; then
     install -Dm644 dotfiles/firefox/policies.json /etc/firefox/policies/policies.json
     install -Dm644 dotfiles/firefox/autoconfig.js /usr/lib/firefox/defaults/pref/denchu.js

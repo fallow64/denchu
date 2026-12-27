@@ -76,7 +76,6 @@ haruna
 partitionmanager
 kdeconnect
 firefox
-code
 libreoffice-fresh
 pavucontrol
 alacritty
