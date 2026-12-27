@@ -48,7 +48,7 @@
     --color-accent-primary: var(--denchu-accent) !important;
 }
 * {
-    font-family: "BIZ UDPGothic", sans-serif;
+    font-family: "IBM Plex Sans", sans-serif;
 }
 
 /* toolbars. no lines between them, or it falls apart into strips */

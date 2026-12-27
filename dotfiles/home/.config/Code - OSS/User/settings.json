@@ -1,10 +1,10 @@
 {
   "workbench.colorTheme": "denchu",
   "workbench.secondarySideBar.defaultVisibility": "hidden",
-  "editor.fontFamily": "'BIZ UDGothic', monospace",
-  "editor.fontSize": 15,
+  "editor.fontFamily": "'IBM Plex Mono', monospace",
+  "editor.fontSize": 14,
   "editor.lineHeight": 1.6,
-  "terminal.integrated.fontFamily": "'BIZ UDGothic'",
+  "terminal.integrated.fontFamily": "'IBM Plex Mono'",
   "window.titleBarStyle": "native",
   "window.menuBarVisibility": "compact",
   "workbench.startupEditor": "none",

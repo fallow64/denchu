@@ -17,7 +17,7 @@ Rectangle {
     Text {
         id: label
         anchors.centerIn: parent
-        font.family: Wire.gothic
+        font.family: Wire.sans
         font.pixelSize: 13 * button.unit
         color: Wire.enamel
     }

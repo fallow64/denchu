@@ -96,7 +96,7 @@ QtObject {
     readonly property color caution: "#e4b400"
     readonly property color plate: "#1d4a45"       // the faded green of a street sign
 
-    readonly property string display: "Shippori Antique B1"
-    readonly property string gothic: "BIZ UDPGothic"
+    readonly property string display: "IBM Plex Sans SmBld"
+    readonly property string sans: "IBM Plex Sans"
     readonly property string bitmap: "DotGothic16"
 }

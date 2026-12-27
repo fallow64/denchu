@@ -74,7 +74,8 @@ put theme/global-theme/ $global_theme/
 install -Dm644 desktop/layout.js $global_theme/contents/layouts/org.kde.plasma.desktop-layout.js
 
 # ---- fonts, sounds, cursors, icons
-install -Dm644 -t $share/fonts/denchu theme/fonts/*.ttf
+put --delete --exclude="OFL*" theme/fonts/ $share/fonts/denchu/
+rm -f $share/licenses/denchu-fonts/OFL*
 install -Dm644 -t $share/licenses/denchu-fonts theme/fonts/OFL*
 fc-cache -f >/dev/null
 put theme/sounds/denchu/ $share/sounds/denchu/

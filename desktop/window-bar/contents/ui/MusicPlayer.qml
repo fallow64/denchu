@@ -84,7 +84,7 @@ Item {
         text: music.artist ? music.title + " – " + music.artist : music.title
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        font.family: Wire.gothic
+        font.family: Wire.sans
         font.pixelSize: 14 * music.unit
         color: Wire.enamel
         opacity: music.isPlaying ? 1 : 0.6

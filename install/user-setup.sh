@@ -29,12 +29,12 @@ set_in kscreenlockerrc Greeter WallpaperPlugin org.denchu.town
 # font FAMILY SIZE   in the format that Qt stores fonts in
 font() { echo "$1,$2,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"; }
 set_in kdeglobals General \
-    font "$(font 'BIZ UDPGothic' 10)" \
-    menuFont "$(font 'BIZ UDPGothic' 10)" \
-    toolBarFont "$(font 'BIZ UDPGothic' 10)" \
-    smallestReadableFont "$(font 'BIZ UDPGothic' 8)" \
-    fixed "$(font 'BIZ UDGothic' 11)"
-set_in kdeglobals WM activeFont "$(font 'Shippori Antique B1' 11)"
+    font "$(font 'IBM Plex Sans' 10)" \
+    menuFont "$(font 'IBM Plex Sans' 10)" \
+    toolBarFont "$(font 'IBM Plex Sans' 10)" \
+    smallestReadableFont "$(font 'IBM Plex Sans' 8)" \
+    fixed "$(font 'IBM Plex Mono' 10)"
+set_in kdeglobals WM activeFont "$(font 'IBM Plex Sans SmBld' 11)"
 
 # ---- windows
 set_in kwinrc Desktops Number 4 Rows 4 \

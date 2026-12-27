@@ -21,7 +21,7 @@ Column {
     }
     Text {
         text: Qt.formatDate(Wire.now, "dddd, d MMMM")
-        font.family: Wire.gothic
+        font.family: Wire.sans
         font.pixelSize: 20 * clock.unit
         color: clock.textColor
     }

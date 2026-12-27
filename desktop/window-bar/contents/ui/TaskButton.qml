@@ -86,7 +86,7 @@ Item {
         }
         textFormat: Text.PlainText
         elide: Text.ElideRight
-        font.family: Wire.gothic
+        font.family: Wire.sans
         font.pixelSize: 14 * button.unit
         color: button.wantsAttention ? Wire.caution : button.isActive ? Wire.enamel : Wire.bone
         opacity: button.brightness

@@ -1,6 +1,6 @@
 [Appearance]
 ColorScheme=denchu
-Font=BIZ UDGothic,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+Font=IBM Plex Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 LineSpacing=2
 [Cursor Options]
 CursorShape=0

@@ -25,7 +25,7 @@ FocusScope {
     readonly property color lineColor: Qt.alpha(textColor, 0.13)
 
     component Label: Text {
-        font.family: Wire.gothic
+        font.family: Wire.sans
         font.pixelSize: 14
         color: menu.textColor
         textFormat: Text.PlainText
@@ -217,7 +217,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             focus: true
             clip: true
-            font.family: Wire.gothic
+            font.family: Wire.sans
             font.pixelSize: 17
             color: menu.textColor
             selectByMouse: true

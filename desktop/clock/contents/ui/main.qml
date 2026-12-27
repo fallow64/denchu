@@ -31,7 +31,7 @@ PlasmoidItem {
             Text {
                 anchors.baseline: time.baseline
                 text: Qt.formatDate(Wire.now, "ddd d MMM")
-                font.family: Wire.gothic
+                font.family: Wire.sans
                 font.pixelSize: 14 * clock.unit
                 color: Wire.bone
                 opacity: 0.72
@@ -74,7 +74,7 @@ PlasmoidItem {
             anchors.bottomMargin: 12
             horizontalAlignment: Text.AlignRight
             text: Qt.formatDate(Wire.now, "dddd\nd MMMM")
-            font.family: Wire.gothic
+            font.family: Wire.sans
             font.pixelSize: 13
             color: Kirigami.Theme.textColor
         }

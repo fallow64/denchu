@@ -62,7 +62,7 @@ Plymouth.SetRefreshFunction(refresh);
 line = Sprite();
 
 fun show(text) {
-    image = Image.Text(text, 0.87, 0.90, 0.86, 1, "BIZ UDPGothic 16");
+    image = Image.Text(text, 0.87, 0.90, 0.86, 1, "IBM Plex Sans 16");
     line.SetImage(image);
     line.SetX(width / 2 - image.GetWidth() / 2);
     line.SetY(height * 0.72);

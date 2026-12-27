@@ -28,7 +28,7 @@ Item {
     Text {
         anchors.centerIn: parent
         text: number.index + 1
-        font.family: Wire.gothic
+        font.family: Wire.sans
         font.pixelSize: 16 * number.unit
         font.bold: number.current
         color: number.current ? Wire.ink : Wire.bone

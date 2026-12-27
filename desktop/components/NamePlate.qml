@@ -33,7 +33,7 @@ Plate {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: sign.message
-            font.family: Wire.gothic
+            font.family: Wire.sans
             font.pixelSize: 13 * sign.unit
             color: sign.isWarning ? Wire.caution : Wire.enamel
         }

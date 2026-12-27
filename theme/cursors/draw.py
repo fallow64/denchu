@@ -68,7 +68,7 @@ def double_arrow(angle):
 
 ARROW = solid(ARROW_PATH)
 QUESTION_MARK = (
-    '<text x="19" y="15" font-family="BIZ UDPGothic" font-weight="bold" font-size="16" '
+    '<text x="19" y="15" font-family="IBM Plex Sans" font-weight="bold" font-size="16" '
     f'fill="{CAUTION}" stroke="{INK}" stroke-width="3" paint-order="stroke">?</text>'
 )
 TURNING = range(0, 90, 9)  # a cross looks the same again after 90 degrees
