@@ -15,9 +15,40 @@ bar.opacity = "opaque";
 const apps = bar.addWidget("org.denchu.crossarm");
 apps.globalShortcut = "Alt+F1";   // KWin sends this when Super is pressed alone
 bar.addWidget("org.denchu.plates");
-bar.addWidget("org.kde.plasma.systemtray");
+setUpTray(bar.addWidget("org.kde.plasma.systemtray"));
 bar.addWidget("org.denchu.address");
 
 for (const desktop of desktops()) {
     desktop.wallpaperPlugin = "org.denchu.town";
+}
+
+// Few icons, and all of them in the bar, so that there is no need for a menu with hidden ones.
+// To add or remove some: right-click the tray, "Configure System Tray".
+function setUpTray(tray) {
+    const always = ["org.kde.plasma.notifications", "org.kde.plasma.clipboard", "org.kde.plasma.devicenotifier"];
+    const wanted = [
+        ...always,
+        "org.kde.plasma.volume",
+        "org.kde.plasma.brightness",
+        "org.kde.plasma.networkmanagement",
+        "org.kde.plasma.bluetooth",
+        "org.kde.plasma.keyboardlayout",
+        "org.kde.plasma.keyboardindicator",
+        "org.kde.plasma.cameraindicator",
+        "org.kde.plasma.manage-inputmethod",
+    ];
+    const unwanted = [
+        "org.kde.plasma.mediacontroller",   // the bar has its own
+        "org.kde.plasma.weather",
+        "org.kde.plasma.dwellclicker",
+        "org.kde.kdeconnect",
+        "org.kde.kscreen",
+    ];
+    const isLaptop = ["BAT0", "BAT1"].some(name => fileExists("/sys/class/power_supply/" + name));
+    (isLaptop ? wanted : unwanted).push("org.kde.plasma.battery");
+
+    tray.currentConfigGroup = ["General"];
+    tray.writeConfig("extraItems", wanted);
+    tray.writeConfig("knownItems", wanted.concat(unwanted));   // Plasma adds everything that it doesn't know yet
+    tray.writeConfig("shownItems", always);
 }

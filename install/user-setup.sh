@@ -91,7 +91,17 @@ opens org.kde.krunner "Search${tab}Alt+Space${tab}Alt+F2${tab}Meta+Space"
 
 # ---- the bar: its menus open at the size they were designed for, not at one that Plasma remembers
 panels=~/.config/plasma-org.kde.plasma.desktop-appletsrc
-[ ! -f $panels ] || sed -i '/^popup\(Height\|Width\)=/d' $panels
+if [ -f $panels ]; then
+    sed -i '/^popup\(Height\|Width\)=/d' $panels
+
+    # A bar from before layout.js set up the tray still has KDE's music player in it. Do here what layout.js does.
+    if grep -q '^extraItems=.*mediacontroller' $panels; then
+        unwanted='plasma\.mediacontroller|plasma\.weather|plasma\.dwellclicker|kdeconnect|kscreen'
+        compgen -G '/sys/class/power_supply/BAT*' >/dev/null || unwanted+='|plasma\.battery'
+        always=org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier
+        sed -Ei "/^extraItems=/{s/org\.kde\.($unwanted)(,|\$)//g; s/,\$//; s/\$/\nshownItems=$always/}" $panels
+    fi
+fi
 
 # ---- apps
 # Files of yours that differ are kept as NAME.before-denchu.
