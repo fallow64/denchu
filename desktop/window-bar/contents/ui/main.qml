@@ -34,6 +34,12 @@ PlasmoidItem {
                 Plasmoid.configuration.launchers = launcherList;
         }
     }
+    Connections {   // layout.js sets them when the bar is already there
+        target: Plasmoid.configuration
+        function onLaunchersChanged() {
+            tasksModel.launcherList = Plasmoid.configuration.launchers;
+        }
+    }
     TaskMenu {
         id: taskMenu
         tasks: tasksModel
@@ -64,13 +70,14 @@ PlasmoidItem {
             windowCount = count;
         }
 
-        // All windows get narrower together before anything runs out of the bar.
-        readonly property real iconWidth: 48 * unit
+        // All windows get narrower together before anything runs out of the bar, and if that is not enough, the icons too.
+        readonly property real roomForButtons: width - music.width - 2 * row.x
+        readonly property real iconWidth: Math.min(48 * unit, roomForButtons / Math.max(1, buttons.count))
         readonly property real widestWindow: 230 * unit
         readonly property real windowWidth: {
             if (!windowCount)
                 return widestWindow;
-            const available = width - music.width - 2 * row.x - (buttons.count - windowCount) * iconWidth;
+            const available = roomForButtons - (buttons.count - windowCount) * iconWidth;
             return Math.max(iconWidth, Math.min(widestWindow, available / windowCount));
         }
 

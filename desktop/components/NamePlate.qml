@@ -13,7 +13,7 @@ Plate {
     readonly property rect crop: Wire.cropFor(screen.width, screen.height)
 
     x: (0.872 - crop.x) / crop.width * screen.width - width / 2
-    y: (0.655 - crop.y) / crop.height * screen.height
+    y: Math.min((0.655 - crop.y) / crop.height * screen.height, screen.height - height - 20 * unit)     // very wide screens
     width: 176 * unit
     height: 84 * unit
     face: Wire.plate

@@ -86,20 +86,24 @@ FocusScope {
 
     // Finds out the row of every app. A model like this can only be read by delegates.
     Instantiator {
+        id: apps
         model: menu.allApps
         delegate: QtObject {
-            required property int index
             required property var model
-            Component.onCompleted: {
-                menu.rowOfApp[menu.appId(model.favoriteId)] = index;
-                allRowsFound.restart();
-            }
+            readonly property string appId: menu.appId(model.favoriteId)
         }
+        onObjectAdded: findRows.restart()
+        onObjectRemoved: findRows.restart()
     }
     Timer {
-        id: allRowsFound
+        id: findRows
         interval: 0
-        onTriggered: menu.rowOfApp = Object.assign({}, menu.rowOfApp)   // a new object, so that QML notices the change
+        onTriggered: {
+            const rows = {};
+            for (let row = 0; row < apps.count; row++)
+                rows[apps.objectAt(row).appId] = row;
+            menu.rowOfApp = rows;
+        }
     }
 
     // ---------------------------------------------------------------- opening, closing, starting things

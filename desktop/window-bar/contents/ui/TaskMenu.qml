@@ -9,7 +9,7 @@ Extras.Menu {
     required property var tasks          // the TasksModel
     required property var desktopInfo
 
-    property var task                    // index in `tasks`
+    property var task                    // index in `tasks`, one that follows its window when others come and go
     property bool isWindow: false
     property bool isPinned: false
     property url launcher

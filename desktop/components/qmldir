@@ -10,3 +10,4 @@ SmallButton 1.0 SmallButton.qml
 RunningNames 1.0 RunningNames.qml
 NowPlaying 1.0 NowPlaying.qml
 MusicButtons 1.0 MusicButtons.qml
+WheelSteps 1.0 WheelSteps.qml

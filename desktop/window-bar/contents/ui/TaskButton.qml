@@ -115,7 +115,7 @@ Item {
             pressedAt = event.x;
             dragging = false;
             if (event.button === Qt.RightButton)
-                button.menu.openFor(button, task, event);
+                button.menu.openFor(button, button.tasks.makePersistentModelIndex(button.index), event);
         }
         onPositionChanged: event => {
             if (!(pressedButtons & Qt.LeftButton))
@@ -135,7 +135,11 @@ Item {
             else
                 button.tasks.requestActivate(task);
         }
-        onWheel: wheel => button.scrolled(wheel.angleDelta.y < 0 ? 1 : -1)
+        onWheel: wheel => wheelSteps.turn(wheel)
+
+        readonly property WheelSteps wheelSteps: WheelSteps {
+            onStepped: down => button.scrolled(down ? 1 : -1)
+        }
 
         // Changes places with the button at `x`, once the mouse is well inside it. (At its edge they would flicker back and forth.)
         function dragTo(x) {

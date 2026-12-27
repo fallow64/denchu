@@ -58,6 +58,10 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         onClicked: Wire.goTo(number.index)
-        onWheel: wheel => number.scroll(wheel.angleDelta.y < 0)
+        onWheel: wheel => wheelSteps.turn(wheel)
+
+        readonly property WheelSteps wheelSteps: WheelSteps {
+            onStepped: down => number.scroll(down)
+        }
     }
 }

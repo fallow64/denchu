@@ -16,7 +16,7 @@ def connected_ports():
     """{process id: port} of programs that are talking to the network."""
     command = ["ss", "-Htunp", "state", "established"]
     try:
-        output = subprocess.run(command, capture_output=True, text=True, timeout=3).stdout
+        output = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=3).stdout
     except (OSError, subprocess.TimeoutExpired):
         return {}
 
@@ -32,10 +32,10 @@ def connected_ports():
 def program_name(pid):
     """None for kernel threads, and for programs that have just ended."""
     try:
-        with open(f"/proc/{pid}/cmdline") as file:
+        with open(f"/proc/{pid}/cmdline", "rb") as file:
             if not file.read(1):
                 return None
-        with open(f"/proc/{pid}/comm") as file:
+        with open(f"/proc/{pid}/comm", errors="replace") as file:
             return file.read().strip().split("/")[0]
     except OSError:
         return None

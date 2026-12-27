@@ -90,14 +90,17 @@ function showBookmarks(list) {
     draw();
 }
 
+let nextTry;
 function loadBookmarks() {
+    clearTimeout(nextTry);
     const script = document.createElement("script");
     script.src = `bookmarks.js?${Date.now()}`;
     script.onload = () => script.remove();
     script.onerror = () => {
         // at the very first start the file may not be there yet
         script.remove();
-        setTimeout(loadBookmarks, 700);
+        clearTimeout(nextTry);
+        nextTry = setTimeout(loadBookmarks, 700);
     };
     document.head.append(script);
 }
