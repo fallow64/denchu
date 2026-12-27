@@ -1,8 +1,7 @@
+# Your own settings belong in own.toml, which updates leave alone. What is set here wins.
 [general]
+import = ["~/.config/alacritty/own.toml"]
 live_config_reload = true
-
-[terminal.shell]
-program = "/usr/bin/fish"
 
 [window]
 padding = { x = 16, y = 14 }

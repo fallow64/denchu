@@ -7,7 +7,6 @@ CursorShape=0
 CustomCursorColor=228,180,0
 UseCustomCursorColor=true
 [General]
-Command=/usr/bin/fish
 Name=denchu
 Parent=FALLBACK/
 TerminalMargin=14
