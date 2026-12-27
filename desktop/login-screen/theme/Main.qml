@@ -58,6 +58,7 @@ FocusScope {
         id: town
         anchors.fill: parent
         current: Math.min(3, Math.floor((password.text.length - 1) / 12))   // the wire the next bird lands on
+        hasGirl: false
         flood: 2.6
         floodOrigin: Qt.point(0.03, 0.5)
 

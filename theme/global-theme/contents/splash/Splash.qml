@@ -11,9 +11,7 @@ Rectangle {
 
     Town {
         anchors.fill: parent
-        girlU: 0.40
-        girlV: 1.04
-        girlH: 0.62
+        hasGirl: false
         flood: root.stage >= 6 ? 0 : 2.6
 
         Behavior on flood {
