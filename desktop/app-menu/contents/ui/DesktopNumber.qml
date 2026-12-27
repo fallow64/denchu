@@ -8,10 +8,11 @@ Item {
     id: number
 
     required property int index
+    required property real unit         // 1 when the bar is 48 high
     readonly property bool current: Wire.desktop === index
     readonly property int windowCount: Wire.windows[index] || 0
 
-    width: 30
+    width: 33 * unit
 
     function scroll(down) {
         const step = down ? 1 : Wire.desktops - 1;
@@ -20,15 +21,15 @@ Item {
 
     Rectangle {
         anchors.centerIn: parent
-        width: 26
-        height: 26
+        width: 29 * number.unit
+        height: width
         color: number.current ? Wire.enamel : mouse.containsMouse ? "#2f2d38" : "transparent"
     }
     Text {
         anchors.centerIn: parent
         text: number.index + 1
         font.family: Wire.gothic
-        font.pixelSize: 14
+        font.pixelSize: 16 * number.unit
         font.bold: number.current
         color: number.current ? Wire.ink : Wire.bone
         opacity: number.current || number.windowCount || mouse.containsMouse ? 1 : 0.42
@@ -36,9 +37,9 @@ Item {
     Rectangle {
         visible: number.windowCount > 0 && !number.current
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height / 2 + 11
-        width: 10
-        height: 2
+        y: parent.height / 2 + 12 * number.unit
+        width: 11 * number.unit
+        height: 2 * number.unit
         color: "#cc5a68"
     }
 

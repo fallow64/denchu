@@ -15,6 +15,7 @@ Item {
     required property var model
     required property var tasks          // the TasksModel
     required property var menu           // the TaskMenu
+    required property real unit         // 1 when the bar is 48 high
     required property real iconWidth
     required property real windowWidth
     required property real wireY         // the icon and title are centred above this
@@ -25,7 +26,7 @@ Item {
     readonly property bool isActive: model.IsActive === true
     readonly property bool isMinimized: model.IsMinimized === true
     readonly property bool wantsAttention: model.IsDemandingAttention === true
-    readonly property bool showsTitle: isWindow && width > 84
+    readonly property bool showsTitle: isWindow && width > 96 * unit
 
     readonly property real brightness: {
         if (wantsAttention || isActive || mouse.containsMouse)
@@ -45,10 +46,11 @@ Item {
 
     Kirigami.Icon {
         id: icon
-        x: button.showsTitle ? 9 : (button.width - width) / 2
-        y: (button.wireY - height) / 2 + 2
-        width: 22
-        height: 22
+        x: button.showsTitle ? 9 * button.unit : (button.width - width) / 2
+        y: (button.wireY - height) / 2 + 1
+        width: Math.round(30 * button.unit)
+        height: width
+        roundToIconSize: false
         source: button.model.decoration
         opacity: button.brightness
 
@@ -73,9 +75,9 @@ Item {
     }
     Text {
         anchors.left: icon.right
-        anchors.leftMargin: 8
+        anchors.leftMargin: 8 * button.unit
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: 10 * button.unit
         anchors.verticalCenter: icon.verticalCenter
         visible: button.showsTitle
         text: {
@@ -85,7 +87,7 @@ Item {
         textFormat: Text.PlainText
         elide: Text.ElideRight
         font.family: Wire.gothic
-        font.pixelSize: 13
+        font.pixelSize: 14 * button.unit
         color: button.wantsAttention ? Wire.caution : button.isActive ? Wire.enamel : Wire.bone
         opacity: button.brightness
     }

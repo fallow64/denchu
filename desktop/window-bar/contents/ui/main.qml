@@ -47,6 +47,8 @@ PlasmoidItem {
         Layout.minimumWidth: 160
         Layout.minimumHeight: 20
 
+        readonly property real unit: height / 48   // everything grows with the bar, which is 48 high by default
+
         property Item activeTask: null
         property Item lastActiveTask: null   // the wire stays bent at this one while it springs back
         onActiveTaskChanged: if (activeTask) lastActiveTask = activeTask
@@ -63,17 +65,19 @@ PlasmoidItem {
         }
 
         // All windows get narrower together before anything runs out of the bar.
-        readonly property real iconWidth: 40
+        readonly property real iconWidth: 48 * unit
+        readonly property real widestWindow: 230 * unit
         readonly property real windowWidth: {
             if (!windowCount)
-                return 210;
-            const available = width - 24 - (buttons.count - windowCount) * iconWidth;
-            return Math.max(iconWidth, Math.min(210, available / windowCount));
+                return widestWindow;
+            const available = width - 2 * row.x - (buttons.count - windowCount) * iconWidth;
+            return Math.max(iconWidth, Math.min(widestWindow, available / windowCount));
         }
 
         BarWire {
             id: wire
             anchors.fill: parent
+            unit: bar.unit
             sagging: bar.activeTask !== null
             weightCenter: bar.lastActiveTask ? row.x + bar.lastActiveTask.x + bar.lastActiveTask.width / 2 : 0
             weightWidth: bar.lastActiveTask ? bar.lastActiveTask.width : 28
@@ -81,7 +85,7 @@ PlasmoidItem {
 
         Row {
             id: row
-            x: 12
+            x: 12 * bar.unit
             height: parent.height
 
             move: Transition {
@@ -100,6 +104,7 @@ PlasmoidItem {
                 TaskButton {
                     id: button
                     height: row.height
+                    unit: bar.unit
                     tasks: tasksModel
                     menu: taskMenu
                     iconWidth: bar.iconWidth

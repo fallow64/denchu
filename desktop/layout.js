@@ -6,7 +6,7 @@ for (const panel of panels()) {
 
 const bar = new Panel();
 bar.location = "bottom";
-bar.height = 44;
+bar.height = 48;   // our parts of the bar grow with it
 bar.lengthMode = "fill";
 bar.floating = false;
 bar.hiding = "none";

@@ -5,16 +5,17 @@ import QtQuick.Shapes
 Shape {
     id: wire
 
+    property real unit: 1
     property bool sagging: false
     property real weightCenter: 0
     property real weightWidth: 0
 
-    readonly property real restingY: height - 7
+    readonly property real restingY: height - 7 * unit
 
     // the bend: from `bendStart` down to (`middle`, `lowest`) and back up to `bendEnd`
     property real middle: weightCenter
-    property real reach: weightWidth / 2 + 26
-    property real sag: sagging ? 5 : 0
+    property real reach: weightWidth / 2 + 26 * unit
+    property real sag: sagging ? 5 * unit : 0
     readonly property real bendStart: Math.max(0, middle - reach)
     readonly property real bendEnd: Math.min(width, middle + reach)
     readonly property real lowest: restingY + sag
@@ -42,7 +43,7 @@ Shape {
 
     ShapePath {
         strokeColor: "#8a8899"
-        strokeWidth: 1.6
+        strokeWidth: 1.6 * wire.unit
         fillColor: "transparent"
         startX: 0
         startY: wire.restingY

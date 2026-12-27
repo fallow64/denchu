@@ -14,7 +14,10 @@ PlasmoidItem {
     toolTipSubText: Qt.formatDate(Wire.now, Locale.LongFormat)
 
     compactRepresentation: Item {
-        readonly property real wantedWidth: texts.width + 34
+        id: clock
+
+        readonly property real unit: height / 48   // everything grows with the bar, which is 48 high by default
+        readonly property real wantedWidth: texts.width + 34 * unit
         Layout.minimumWidth: wantedWidth
         Layout.preferredWidth: wantedWidth
         Layout.maximumWidth: wantedWidth
@@ -23,13 +26,13 @@ PlasmoidItem {
         Row {
             id: texts
             anchors.centerIn: parent
-            spacing: 11
+            spacing: 11 * clock.unit
 
             Text {
                 anchors.baseline: time.baseline
                 text: Qt.formatDate(Wire.now, "ddd d MMM")
                 font.family: Wire.gothic
-                font.pixelSize: 13
+                font.pixelSize: 14 * clock.unit
                 color: Wire.bone
                 opacity: 0.72
             }
@@ -37,7 +40,7 @@ PlasmoidItem {
                 id: time
                 text: Wire.time(Wire.now)
                 font.family: Wire.display
-                font.pixelSize: 21
+                font.pixelSize: 23 * clock.unit
                 color: Wire.enamel
             }
         }

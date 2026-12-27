@@ -20,7 +20,10 @@ PlasmoidItem {
     }
 
     compactRepresentation: Item {
-        readonly property real wantedWidth: row.width + 14
+        id: buttons
+
+        readonly property real unit: height / 48   // everything grows with the bar, which is 48 high by default
+        readonly property real wantedWidth: row.width + 14 * unit
         Layout.minimumWidth: wantedWidth
         Layout.preferredWidth: wantedWidth
         Layout.maximumWidth: wantedWidth
@@ -31,7 +34,7 @@ PlasmoidItem {
             height: parent.height
 
             Rectangle {
-                width: label.width + 36
+                width: label.width + 38 * buttons.unit
                 height: parent.height
                 color: Wire.open ? Wire.blood : appsMouse.containsMouse ? "#24222c" : "transparent"
 
@@ -45,7 +48,7 @@ PlasmoidItem {
                     anchors.centerIn: parent
                     text: "Apps"
                     font.family: Wire.display
-                    font.pixelSize: 17
+                    font.pixelSize: 19 * buttons.unit
                     color: Wire.enamel
                 }
                 PlasmaCore.ToolTipArea {
@@ -66,11 +69,11 @@ PlasmoidItem {
             Rectangle {   // a thin line between the button and the numbers
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1
-                height: 18
+                height: 20 * buttons.unit
                 color: "#3a3844"
             }
             Item {
-                width: 8
+                width: 8 * buttons.unit
                 height: 1
             }
 
@@ -79,6 +82,7 @@ PlasmoidItem {
 
                 DesktopNumber {
                     height: row.height
+                    unit: buttons.unit
                 }
             }
         }
