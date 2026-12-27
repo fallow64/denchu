@@ -1,5 +1,6 @@
 #!/bin/bash
-# Sets up the current user. Safe to run again: it puts the bar, the theme and the app settings back to the defaults.
+# Sets up the current user. Safe to run again: it puts the bar, the theme and the app settings back to the defaults, but keeps
+# the apps that are pinned to the bar. After a change in the repository, update.sh does less.
 #
 #   denchu-setup
 #   denchu-setup --first-login     what runs at every login, and only does something at the first

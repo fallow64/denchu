@@ -2,6 +2,7 @@
 # Installs denchū on a CachyOS or Arch machine with Plasma 6.8.
 #
 #   sudo install/install.sh      then log in as yourself and run:  denchu-setup
+#   denchu-remove                undoes both
 #
 # Safe to run again after changing anything here.
 set -euo pipefail
@@ -21,6 +22,18 @@ put() { rsync -rl --mkpath --no-perms --no-owner --no-group --omit-dir-times --c
 # True if something changed since the last install; use mark_done afterwards.   changed NAME FINGERPRINT
 changed() { [ "$(cat "$library/$1.version" 2>/dev/null)" != "$2" ]; }
 mark_done() { mkdir -p "$library"; echo "$2" > "$library/$1.version"; }
+
+# ---- the first time: save what was there before, for denchu-remove
+source install/files.sh
+if [ ! -d $saved ]; then
+    if [ ! -d $library ]; then       # or denchū is already here, from before denchu-remove existed
+        [ ! -t 0 ] || bash install/snapshots.sh
+        for file in "${files[@]}" $boot_settings; do
+            [ ! -e "$file" ] || install -D --preserve-timestamps -m"$(stat -c %a "$file")" "$file" "$saved/before$file"
+        done
+    fi
+    mkdir -p $saved
+fi
 
 # ---- the desktop itself
 put --delete desktop/components/ /usr/lib/qt6/qml/org/denchu/
@@ -92,7 +105,8 @@ fi
 put --delete dotfiles/ $share/denchu/dotfiles/
 install -Dm644 desktop/layout.js $share/denchu/layout.js
 install -Dm755 install/user-setup.sh $library/user-setup.sh
-install -Dm755 install/denchu-setup /usr/bin/denchu-setup
+install -Dm644 install/files.sh $library/files.sh
+install -Dm755 -t /usr/bin install/denchu-setup install/denchu-remove
 install -Dm644 -t /etc/xdg/autostart install/denchu-first-run.desktop
 put dotfiles/vscode/ /usr/share/code/resources/app/extensions/denchu-theme/     # also works if VS Code is installed later
 if [ -d /usr/lib/firefox ]; then

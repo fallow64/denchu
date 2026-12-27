@@ -1,0 +1,129 @@
+#!/bin/bash
+# Removes denchū, and puts back the settings and files that were there before it.
+#
+#   denchu-remove
+#
+# Run it as yourself, on the desktop or on a text console (Ctrl+Alt+F3). It does not touch btrfs snapshots.
+set -euo pipefail
+
+state=~/.local/state/denchu         # user-setup.sh keeps the old settings here
+removed=~/denchu-removed-$(date +%Y-%m-%d-%H%M%S)
+
+is_running() { systemctl --user --quiet is-active "$1" 2>/dev/null; }
+
+# ---- the settings of this user
+
+# Firefox keeps what our user.js said in prefs.js, among all of its other settings, so only those lines go.
+put_back_firefox_prefs() {
+    [ -e "$state/firefox-profile" ] || return 0
+    local prefs ours
+    prefs=~/$(cat "$state/firefox-profile")/prefs.js
+    [ -e "$prefs" ] || return 0
+    ours=$(grep -oE '^user_pref\("[^"]+"' /usr/share/denchu/dotfiles/firefox/user.js)
+    { grep -vF "$ours"$'\nuser_pref("denchu.' "$prefs"; cat "$state/firefox-prefs"; } > "$prefs.new"
+    chmod --reference="$prefs" "$prefs.new"
+    mv "$prefs.new" "$prefs"
+}
+
+put_back_settings() {
+    local path
+    while IFS= read -r path; do
+        if [ -e ~/"$path" ] || [ -L ~/"$path" ]; then
+            mkdir -p "$(dirname "$removed/$path")"
+            mv -T ~/"$path" "$removed/$path"
+        fi
+        if [ -e "$state/before/$path" ] || [ -L "$state/before/$path" ]; then
+            mkdir -p "$(dirname ~/"$path")"
+            cp -aT "$state/before/$path" ~/"$path"
+        fi
+    done < "$state/changed"
+    put_back_firefox_prefs
+    rm -rf "$state" ~/.local/state/denchu-{setup-done,user-ready}
+}
+
+# ---- the system. runs as root
+
+remove_from_system() {
+    source /usr/lib/denchu/files.sh
+    local file folder
+
+    for file in "${files[@]}"; do
+        rm -f "$file"
+        if [ -e "$saved/before$file" ]; then
+            cp -a "$saved/before$file" "$file"
+        fi
+        # folders that were made for our file
+        folder=$(dirname "$file")
+        while [ -d "$folder" ] && [ -z "$(ls -A "$folder")" ] && ! pacman -Qqo "$folder" >/dev/null 2>&1; do
+            rmdir "$folder"
+            folder=$(dirname "$folder")
+        done
+    done
+
+    if command -v plymouth-set-default-theme >/dev/null; then
+        echo "Putting back the boot screen, about half a minute"
+        if [ -e "$saved/before$boot_settings" ]; then
+            cp -a "$saved/before$boot_settings" "$boot_settings"
+        else
+            plymouth-set-default-theme --reset
+        fi
+        rm -rf /usr/share/plymouth/themes/denchu
+        /usr/lib/plymouth/plymouth-update-initrd >/dev/null 2>&1 || echo "That did not work. Run: sudo mkinitcpio -P"
+    fi
+
+    rm -rf "${folders[@]}" "$saved"
+    fc-cache -f >/dev/null 2>&1 || true
+}
+
+# ---- everything, in order
+
+main() {
+    if [ "${1:-}" = --system ]; then
+        remove_from_system
+        return
+    fi
+    if [ $EUID = 0 ]; then
+        echo "Run this as yourself, not with sudo. It asks for your password when it needs it."
+        exit 1
+    fi
+
+    if pgrep -u $EUID -x firefox >/dev/null; then
+        echo "Close Firefox first: it writes its settings when it closes."
+        exit 1
+    fi
+
+    echo "This removes denchū and puts back your old panels, shortcuts, theme and app settings."
+    echo "Changes that you made to those since then go to $removed."
+    if [ ! -d "$state/before" ]; then
+        echo "There is no copy of older settings, so Plasma will start with its defaults."
+    fi
+    read -rp "Continue? [y/N] " answer
+    [[ $answer = [yY]* ]] || exit 0
+    sudo -v
+
+    # These write their settings when they stop, so that has to happen first.
+    local services=() service
+    for service in plasma-plasmashell plasma-kglobalaccel; do
+        if is_running $service; then
+            services+=($service)
+            systemctl --user stop $service
+        fi
+    done
+
+    [ ! -f "$state/changed" ] || put_back_settings
+    sudo /usr/bin/denchu-remove --system
+
+    if [ ${#services[@]} -gt 0 ]; then
+        systemctl --user daemon-reload
+        systemctl --user start "${services[@]}" || true
+    fi
+
+    echo
+    echo "denchū is removed. Restart the computer now, before the screen locks."
+    if [ -f ~/denchu-undo.txt ]; then
+        echo "The btrfs snapshots are still there. When everything is as it was, delete them: part 4 of ~/denchu-undo.txt"
+    fi
+}
+
+main "$@"
+exit      # this file is gone by now, so bash must not read on

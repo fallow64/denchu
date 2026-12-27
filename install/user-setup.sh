@@ -3,10 +3,39 @@
 set -u
 shipped=/usr/share/denchu/dotfiles
 
+# ---- for denchu-remove: a copy of everything in the home folder, from before this script changed it for the first time
+state=~/.local/state/denchu
+mkdir -p $state
+is_first_time=true
+if [ -e ~/.local/state/denchu-setup-done ] && [ ! -e $state/changed ]; then
+    is_first_time=false              # set up before denchu-remove existed, so the old settings are gone
+fi
+touch $state/changed
+
+# keep PATH ...   paths in the home folder, files or whole folders. Call this before changing them.
+keep() {
+    local path
+    for path in "$@"; do
+        ! grep -qxF "$path" $state/changed || continue
+        if $is_first_time && [ -e ~/"$path" ]; then
+            mkdir -p "$(dirname "$state/before/$path")"
+            cp -aT ~/"$path" "$state/before/$path"
+        fi
+        echo "$path" >> $state/changed
+    done
+}
+mkdir -p $state/before
+$is_first_time || rmdir $state/before
+
+# Plasma changes these itself when it gets another theme or other panels.
+keep .config/{kdedefaults,kcminputrc,kdeglobals,plasmarc,plasmashellrc,plasma-org.kde.plasma.desktop-appletsrc} \
+    .config/{gtk-3.0,gtk-4.0,xsettingsd,Trolltech.conf,gtkrc,gtkrc-2.0} .gtkrc-2.0
+
 # set_in FILE GROUP KEY VALUE [KEY VALUE ...]   changes settings in one of KDE's files in ~/.config
 set_in() {
     local file=$1 group=$2
     shift 2
+    keep ".config/$file"
     while [ $# -gt 0 ]; do
         kwriteconfig6 --file "$file" --group "$group" --key "$1" "$2"
         shift 2
@@ -105,7 +134,17 @@ fi
 
 # ---- apps
 # Files of yours that differ are kept as NAME.before-denchu.
+(cd $shipped/home && find . -type f -printf '%P\n') | while IFS= read -r file; do
+    keep "$file" "$file.before-denchu"
+done
 rsync -rl --checksum --backup --suffix=.before-denchu $shipped/home/ ~/
+
+# Alacritty reads own.toml as well, so what you had set there and we do not, such as shortcuts, stays.
+old_alacritty=$state/before/.config/alacritty/alacritty.toml
+if [ -e $old_alacritty ] && [ ! -e ~/.config/alacritty/own.toml ]; then
+    keep .config/alacritty/own.toml
+    cp $old_alacritty ~/.config/alacritty/own.toml
+fi
 
 set_in kdeglobals General TerminalApplication alacritty TerminalService Alacritty.desktop
 set_in konsolerc "Desktop Entry" DefaultProfile denchu.profile
@@ -115,7 +154,10 @@ set_in kwalletrc Wallet "First Use" false
 
 # VS Code: only if you have no settings of your own
 vscode=~/.config/Code/User/settings.json
-[ -e $vscode ] || install -Dm644 $shipped/vscode-settings.json $vscode
+if [ ! -e $vscode ]; then
+    keep .config/Code/User/settings.json
+    install -Dm644 $shipped/vscode-settings.json $vscode
+fi
 
 # Print Screen saves straight away. In the VM, ~/Shared is a folder of the real computer.
 if [ -d ~/Shared ]; then
@@ -129,18 +171,41 @@ for version in 3 4; do
     grep -q denchu.css "$css" || echo "@import 'denchu.css';" >> "$css"
 done
 
-# Firefox: a profile, if there is none yet
-if [ ! -e ~/.mozilla/firefox/profiles.ini ] && [ ! -e ~/.config/mozilla/firefox/profiles.ini ]; then
-    mkdir -p ~/.mozilla/firefox/denchu.default
-    cp $shipped/firefox/profiles.ini ~/.mozilla/firefox/
+# ---- Firefox: only its looks. Extensions, bookmarks, logins and settings of an existing profile are left alone.
+firefox=~/.config/mozilla/firefox
+[ -e $firefox/profiles.ini ] || firefox=~/.mozilla/firefox          # the older place
+if [ ! -e $firefox/profiles.ini ]; then
+    mkdir -p $firefox/denchu.default
+    cp $shipped/firefox/profiles.ini $firefox/
 fi
-if [ -d ~/.mozilla/firefox/denchu.default ]; then
-    cp -r $shipped/firefox/{chrome,user.js} ~/.mozilla/firefox/denchu.default/
+
+# The profile that Firefox starts with. [Install...] says which, for every Firefox on the computer; the last one is ours.
+profile=$(awk -F= '/^\[/ { in_install = /^\[Install/ }
+                   in_install && $1 == "Default" { print $2 }' $firefox/profiles.ini | tail -1)
+if [ -n "$profile" ] && [ -d "$firefox/$profile" ]; then
+    profile=${firefox#~/}/$profile
+    keep "$profile"/{user.js,denchu-start} "$profile"/chrome/{userChrome,userContent}.css
+    mkdir -p ~/"$profile/chrome"
+    cp $shipped/firefox/chrome/* ~/"$profile/chrome/"
+
+    # Firefox copies what is in user.js to prefs.js. denchu-remove needs to know what was there before.
+    if [ ! -e $state/firefox-prefs ]; then
+        touch $state/firefox-prefs
+        if $is_first_time && [ -e ~/"$profile/prefs.js" ]; then
+            grep -F "$(grep -oE '^user_pref\("[^"]+"' $shipped/firefox/user.js)" ~/"$profile/prefs.js" > $state/firefox-prefs
+        fi
+    fi
+    echo "$profile" > $state/firefox-profile
+    touch ~/"$profile/user.js"
+    while IFS= read -r line; do
+        grep -qxF "$line" ~/"$profile/user.js" || echo "$line" >> ~/"$profile/user.js"
+    done < $shipped/firefox/user.js
 fi
 
 # LibreOffice: only if it has never been started
 libreoffice=~/.config/libreoffice/4/user/registrymodifications.xcu
 if [ ! -e "$libreoffice" ] && command -v soffice >/dev/null; then
+    keep .config/libreoffice/4/user/registrymodifications.xcu
     version=$(pacman -Q libreoffice-fresh 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1)
     mkdir -p "$(dirname "$libreoffice")"
     sed "s/@VERSION@/${version:-26.2}/" $shipped/libreoffice.xcu > "$libreoffice"
@@ -157,7 +222,11 @@ mkdir -p ~/.local/share/applications
 for name in "${hidden[@]}"; do
     for entry in /usr/share/applications/$name.desktop; do       # not quoted, because of electron*
         [ -f "$entry" ] || continue
+        keep ".local/share/applications/$(basename "$entry")"
         sed -e '/^NoDisplay/d' -e 's/^\[Desktop Entry\]/&\nNoDisplay=true/' "$entry" \
             > ~/.local/share/applications/"$(basename "$entry")"
     done
 done
+
+# ---- so that update.sh knows whether this has to run again
+cat "$0" $(find $shipped -type f | sort) | sha256sum > $state/version

@@ -25,7 +25,7 @@ After you change something in this repository, start the VM again and it install
 
 ## Install it on a real computer
 
-For Arch or CachyOS with Plasma 6.8. This replaces your login screen, boot screen, panels, shortcuts and theme, and Firefox's `policies.json`. Back up `~/.config` first.
+For Arch or CachyOS with Plasma 6.8. This replaces your login screen, boot screen, panels, shortcuts and theme, and Firefox's `policies.json`.
 
 ```sh
 sudo pacman -S --needed base-devel cmake extra-cmake-modules kcoreaddons kdecoration \
@@ -33,6 +33,20 @@ sudo pacman -S --needed base-devel cmake extra-cmake-modules kcoreaddons kdecora
 sudo install/install.sh
 denchu-setup           # as yourself, not with sudo
 ```
+
+### Changing things afterwards
+
+Change the files here, not the installed ones, then run `./update.sh`. It installs what changed and restarts only what needs it. Your bar stays as it is.
+
+- What you change in System Settings is saved on your computer as usual, but does not end up here. To have it on every computer, add it to `install/user-setup.sh`.
+- `dotfiles/home/` is copied over your own files. Those that differ are kept as `*.before-denchu`. For Alacritty, put your own settings in `~/.config/alacritty/own.toml`.
+- `denchu-setup` starts over: it also rebuilds the bar from `desktop/layout.js`, with the apps that you have pinned.
+
+### Removing it
+
+To undo it, run `denchu-remove`. It deletes what was installed and puts back the settings and files from before. What you changed in those settings since then is kept in `~/denchu-removed-*`. The packages from the first command stay.
+
+On btrfs, `install.sh` also offers to take snapshots of the system and of `/home` first, for when `denchu-remove` is not enough. How to go back to them, and how to delete them, is written to `~/denchu-undo.txt`.
 
 ## Keys
 
