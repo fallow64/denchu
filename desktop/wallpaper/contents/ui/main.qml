@@ -2,6 +2,7 @@ import QtQuick
 import org.kde.ksysguard.sensors as Sensors
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.plasmoid
+import org.kde.plasma.workspace.dbus as DBus
 import org.kde.taskmanager as TaskManager
 import org.denchu
 
@@ -274,6 +275,39 @@ WallpaperItem {
         onTriggered: if (!Wire.open) root.girlPlace = root.randomGirlPlace()
     }
 
+    // Asks our own service inside KWin: see desktop/window-frame/cursor.h. Without it nothing happens.
+    function askKWin(question, onAnswer) {
+        DBus.SessionBus.asyncCall({
+            service: "org.kde.KWin",
+            path: "/org/denchu/Cursor",
+            iface: "org.denchu.Cursor",
+            member: question
+        }, reply => onAnswer(reply.value), () => {});
+    }
+    property real refreshRate: 60
+    Component.onCompleted: askKWin("refreshRate", rate => root.refreshRate = Math.max(30, Number(rate) || 60))
+
+    // She looks at the mouse. Only KWin knows where that is.
+    readonly property bool girlCanShow: !Wire.locked && (flood > 0 || tasks.count > 0)
+    property point gaze: Qt.point(0, 0)
+    Timer {
+        running: root.girlCanShow && !root.covered
+        interval: 33
+        repeat: true
+        onTriggered: {
+            root.askKWin("position", position => root.lookAt(position[0], position[1]));
+        }
+    }
+    function lookAt(cursorX, cursorY) {
+        const eyesX = street.sx(girl.u);
+        const eyesY = street.sy(girl.v) - girl.height * street.height * (1 - 113 / 520);
+        const x = cursorX - root.Screen.virtualX - eyesX;
+        const y = cursorY - root.Screen.virtualY - eyesY;
+        const farAway = 260 * street.unit;
+        const distance = Math.max(farAway, Math.hypot(x, y));
+        gaze = Qt.point(x / distance, y / distance);
+    }
+
     // ---------------------------------------------------------------- the picture
 
     signal startled(int wire, real t, int culprit)   // a bird was shooed; the ones next to it jump
@@ -290,6 +324,7 @@ WallpaperItem {
         girlU: root.girl.u
         girlV: root.girl.v
         girlH: root.girl.height
+        gaze: root.gaze
 
         casters: Repeater {
             model: tasks
@@ -298,6 +333,7 @@ WallpaperItem {
                 town: street
                 screenCorner: Qt.point(root.Screen.virtualX, root.Screen.virtualY)
                 currentDesktop: desktopInfo.currentDesktop
+                delay: 2.2 * 1000 / root.refreshRate   // the wallpaper is 2.2 frames late, as measured at 60 Hz
             }
         }
 

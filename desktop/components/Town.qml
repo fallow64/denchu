@@ -21,9 +21,11 @@ Item {
     property alias birds: birdLayer.data
 
     // The girl, who can only be seen through the dark: the middle of her feet, and her height, in fractions of the picture.
+    property bool hasGirl: true
     property real girlU: 0.40
     property real girlV: 0.985
     property real girlH: 0.46
+    property point gaze: Qt.point(0, 0)    // where she looks: -1 to 1, to the right and down
 
     readonly property real unit: height / 1080
     readonly property rect crop: Wire.cropFor(width, height)
@@ -38,15 +40,22 @@ Item {
 
     clip: true
 
-    // Moving things are drawn eight times a second, like held drawings in a cartoon. It also costs next to nothing.
+    // Everything slow moves by this clock. It goes up by 8 in a second, in small steps: `framesPerSecond` times.
+    // A timer and not an animation, because an animation would draw as often as the screen can, up to 180 times a second.
+    property int framesPerSecond: 60
     property real tick: 0
+    property real lastFrame: 0
     Timer {
         running: town.running && town.visible
-        interval: 125
+        interval: 1000 / town.framesPerSecond
         repeat: true
+        onRunningChanged: town.lastFrame = Date.now()
         onTriggered: {
-            town.tick = (town.tick + 1) % 100000;
-            town.moveWires();
+            const now = Date.now();
+            const passed = Math.max(0, Math.min(1, (now - town.lastFrame) / 125));   // in ticks
+            town.lastFrame = now;
+            town.tick = (town.tick + passed) % 100000;
+            town.moveWires(passed);
         }
     }
 
@@ -57,14 +66,14 @@ Item {
     readonly property color wireColor: flooded ? "#cfdccf" : "#8f8ca3"
     readonly property bool flooded: flood > 1
 
-    // The wires follow the load slowly, in steps. An animation would redraw the whole street for every frame of the screen.
+    // The wires follow the load slowly.
     readonly property real wantedSag: 0.030 + 0.150 * Math.pow(Math.min(1, load), 0.8)
     property real sag: 0.030
-    function moveWires() {
+    function moveWires(ticks) {
         const missing = wantedSag - sag;
         const largestStep = 0.002;
         if (Math.abs(missing) > 0.001)
-            sag += Math.max(-largestStep, Math.min(largestStep, missing * 0.1));
+            sag += ticks * Math.max(-largestStep, Math.min(largestStep, missing * 0.1));
     }
 
     // A point on a wire. `t` goes from 0 at the left edge of the screen to 1 at the pole.
@@ -140,12 +149,30 @@ Item {
             programs: town.words
         }
         Image {
+            id: girl
+            visible: town.hasGirl
+            readonly property real unit: height / 520   // she is drawn 200 wide and 520 high
+
             source: "art/her-mask.png"   // red = white parts, blue = all of her
             mipmap: true
             height: town.girlH * town.height
             width: height * 200 / 520
             x: town.sx(town.girlU) - width / 2
             y: town.sy(town.girlV) - height
+
+            Repeater {
+                model: [83, 120]   // her pupils
+
+                Rectangle {
+                    required property int modelData
+                    width: 9 * girl.unit
+                    height: 12 * girl.unit
+                    radius: width / 2
+                    x: (modelData + 5 * town.gaze.x) * girl.unit - width / 2
+                    y: (113 + (town.gaze.y > 0 ? 5 : 2) * town.gaze.y) * girl.unit - height / 2
+                    color: "#0000ff"
+                }
+            }
         }
     }
     LayerTexture {

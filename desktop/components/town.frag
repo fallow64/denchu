@@ -13,7 +13,7 @@ layout(std140, binding = 0) uniform Uniforms {
     vec2 resolution;
     vec2 floodOrigin;
     float flood;              // radius of the dark that spreads from floodOrigin
-    float tick;               // goes up by one eight times a second
+    float tick;               // time: goes up by 8 in a second
     float sunBlend;           // from sunMaskBefore (0) to sunMaskAfter (1)
     float night;
     float dusk;
@@ -108,7 +108,7 @@ void main() {
     float lampLight = (1. - texture(lampMask, picture).r) * night * notSky;
     vec4 inside = texture(insideShadows, screen);
 
-    float speckle = .6 * noise(p * 74. + floor(tick * .125) * 3.) + .4 * noise(p * 150.);
+    float speckle = .6 * noise(p * 74.) + .4 * noise(p * 150.);   // roughens edges. It never changes, or they would all jump
     vec3 deep = mix(vec3(.066, .055, .092), vec3(.043, .038, .066), night);
     vec3 dark = blotches(p, deep, speckle);
 

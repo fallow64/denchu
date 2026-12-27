@@ -1,4 +1,5 @@
 // The window frame: a title bar that is one sheet with the app below it, and a one pixel outline.
+#include "cursor.h"
 #include <KDecoration3/DecoratedWindow>
 #include <KDecoration3/Decoration>
 #include <KDecoration3/DecorationButton>
@@ -281,6 +282,6 @@ void Frame::paint(QPainter *painter, const QRectF &repaintArea)
     painter->restore();
 }
 
-K_PLUGIN_FACTORY_WITH_JSON(DenchuFactory, "metadata.json", registerPlugin<Frame>();)
+K_PLUGIN_FACTORY_WITH_JSON(DenchuFactory, "metadata.json", registerPlugin<Frame>(); CursorService::start();)
 
 #include "deco.moc"

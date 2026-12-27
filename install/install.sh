@@ -46,7 +46,7 @@ fi
 
 # ---- window frames, compiled here so that they always match the installed KWin
 frame=desktop/window-frame
-frame_version=$(pacman -Q kdecoration | cut -d' ' -f2)-$(cat $frame/deco.cpp $frame/CMakeLists.txt | sha256sum | cut -c1-8)
+frame_version=$(pacman -Q kdecoration | cut -d' ' -f2)-$(cat $frame/{deco.cpp,cursor.h,CMakeLists.txt} | sha256sum | cut -c1-8)
 if changed deco "$frame_version"; then
     build_frame() {
         cmake -S $frame -B "$work/frame" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release &&
