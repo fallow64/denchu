@@ -4,6 +4,7 @@ session=(
     XDG_RUNTIME_DIR=/run/user/1000
     DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
     WAYLAND_DISPLAY=wayland-1
+    XDG_CONFIG_DIRS=/home/lain/.config/kdedefaults:/etc/xdg     # the icon theme is set there
     XDG_SESSION_TYPE=wayland
     XDG_CURRENT_DESKTOP=KDE
     KDE_FULL_SESSION=true
