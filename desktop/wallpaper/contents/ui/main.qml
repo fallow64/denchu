@@ -15,17 +15,20 @@ WallpaperItem {
     Sensors.Sensor {
         sensorId: "cpu/all/usage"
         updateRateLimit: 2000
+        enabled: !root.covered
         onValueChanged: if (value !== undefined) Wire.cpu = 0.4 * Wire.cpu + 0.6 * value / 100   // smoothed a little
     }
     Sensors.Sensor {
         id: download
         sensorId: "network/all/download"
         updateRateLimit: 2000
+        enabled: !root.covered
     }
     Sensors.Sensor {
         id: upload
         sensorId: "network/all/upload"
         updateRateLimit: 2000
+        enabled: !root.covered
     }
     Binding {
         target: Wire
@@ -38,7 +41,7 @@ WallpaperItem {
     Plasma5Support.DataSource {
         engine: "executable"
         interval: 15000
-        connectedSources: ["/usr/lib/denchu/wired"]
+        connectedSources: root.covered ? [] : ["/usr/lib/denchu/wired"]
         onNewData: (source, result) => {
             if (result["exit code"] !== 0)
                 return;
@@ -77,7 +80,7 @@ WallpaperItem {
         onDataChanged: assignSeats.restart()
     }
 
-    property bool covered: false          // by a maximised window
+    property bool covered: false          // by a maximised or full screen window. Everything here pauses then
 
     // Changes come in bursts, so this waits until things are quiet for a moment.
     Timer {
@@ -97,8 +100,8 @@ WallpaperItem {
                 windows.push({ id: String(tasks.data(task, Role.WinIdList)), desktop: desktop });
                 windowsOnDesktop[desktop % 4]++;
 
-                const maximised = tasks.data(task, Role.IsMaximized) && !tasks.data(task, Role.IsMinimized);
-                if (maximised && desktop === Wire.desktop)
+                const fillsScreen = tasks.data(task, Role.IsMaximized) || tasks.data(task, Role.IsFullScreen);
+                if (fillsScreen && !tasks.data(task, Role.IsMinimized) && desktop === Wire.desktop)
                     covered = true;
             }
             root.seats = root.findSeats(windows);

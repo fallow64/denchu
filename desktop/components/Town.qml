@@ -44,7 +44,10 @@ Item {
         running: town.running && town.visible
         interval: 125
         repeat: true
-        onTriggered: town.tick = (town.tick + 1) % 100000
+        onTriggered: {
+            town.tick = (town.tick + 1) % 100000;
+            town.moveWires();
+        }
     }
 
     // ---------------------------------------------------------------- the wires
@@ -54,12 +57,14 @@ Item {
     readonly property color wireColor: flooded ? "#cfdccf" : "#8f8ca3"
     readonly property bool flooded: flood > 1
 
-    property real sag: 0.030 + 0.150 * Math.pow(Math.min(1, load), 0.8)
-    Behavior on sag {
-        NumberAnimation {
-            duration: 2600
-            easing.type: Easing.InOutSine
-        }
+    // The wires follow the load slowly, in steps. An animation would redraw the whole street for every frame of the screen.
+    readonly property real wantedSag: 0.030 + 0.150 * Math.pow(Math.min(1, load), 0.8)
+    property real sag: 0.030
+    function moveWires() {
+        const missing = wantedSag - sag;
+        const largestStep = 0.002;
+        if (Math.abs(missing) > 0.001)
+            sag += Math.max(-largestStep, Math.min(largestStep, missing * 0.1));
     }
 
     // A point on a wire. `t` goes from 0 at the left edge of the screen to 1 at the pole.
