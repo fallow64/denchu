@@ -70,7 +70,7 @@ PlasmoidItem {
         readonly property real windowWidth: {
             if (!windowCount)
                 return widestWindow;
-            const available = width - 2 * row.x - (buttons.count - windowCount) * iconWidth;
+            const available = width - music.width - 2 * row.x - (buttons.count - windowCount) * iconWidth;
             return Math.max(iconWidth, Math.min(widestWindow, available / windowCount));
         }
 
@@ -81,6 +81,15 @@ PlasmoidItem {
             sagging: bar.activeTask !== null
             weightCenter: bar.lastActiveTask ? row.x + bar.lastActiveTask.x + bar.lastActiveTask.width / 2 : 0
             weightWidth: bar.lastActiveTask ? bar.lastActiveTask.width : 28
+        }
+
+        MusicPlayer {
+            id: music
+            anchors.right: parent.right
+            height: parent.height
+            unit: bar.unit
+            widest: Math.min(360 * bar.unit, bar.width * 0.35)
+            wireY: wire.restingY
         }
 
         Row {
