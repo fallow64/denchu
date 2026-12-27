@@ -1,6 +1,6 @@
 [Sound Theme]
 Name=denchu
-Comment=transformer hum and crossing birds
+Comment=System sounds
 Inherits=ocean,freedesktop
 Directories=stereo
 

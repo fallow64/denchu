@@ -44,7 +44,7 @@ else
     fi
 fi
 
-# ---- what the VM installs. It gets a copy, because the rest of this folder is none of its business
+# ---- what the VM installs. It gets a copy of these folders only, not the whole project
 sources=build/for-vm
 rm -rf "$sources"
 mkdir -p "$sources"

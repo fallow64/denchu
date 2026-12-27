@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=denchu
-Description=birds arrive while the machine wakes up
+Description=Boot screen
 ModuleName=script
 
 [script]

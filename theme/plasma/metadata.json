@@ -3,7 +3,7 @@
   "KPlugin": {
     "Id": "denchu",
     "Name": "denchū",
-    "License": "GPL-3.0-or-later"
+    "License": "MIT"
   },
   "X-Plasma-API": "5.0"
 }

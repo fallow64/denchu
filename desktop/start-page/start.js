@@ -69,10 +69,6 @@ function drawBirds() {
         return makeBird(bookmark, wire, 0.05 + slot * ((index % perWire) + 0.5) + nudge);
     });
     document.getElementById("birds").replaceChildren(...birds);
-
-    document.getElementById("hint").textContent = bookmarks.length
-        ? "Ctrl+D adds a page, Ctrl+Shift+O edits them"
-        : "Bookmark a page with Ctrl+D and it will sit here";
 }
 
 function drawClock() {
@@ -90,6 +86,7 @@ function draw() {
 // Called by the script that denchu.cfg writes.
 function showBookmarks(list) {
     bookmarks = list;
+    document.getElementById("empty").hidden = bookmarks.length > 0;
     draw();
 }
 

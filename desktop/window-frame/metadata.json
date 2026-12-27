@@ -1,2 +1,2 @@
-{ "KPlugin": { "Id": "org.denchu.decoration", "Name": "denchū", "Description": "Printed-form title bars. The close button is her hair clip.", "EnabledByDefault": true, "License": "GPL-3.0-or-later", "ServiceTypes": ["org.kde.kdecoration3"] },
+{ "KPlugin": { "Id": "org.denchu.decoration", "Name": "denchū", "Description": "Flat dark title bars", "EnabledByDefault": true, "License": "MIT", "ServiceTypes": ["org.kde.kdecoration3"] },
   "org.kde.kdecoration3": { "blur": false, "kcmodule": false, "themes": false, "recommendedBorderSize": "None" } }

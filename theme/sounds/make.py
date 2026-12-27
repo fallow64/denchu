@@ -16,7 +16,7 @@ noise = np.random.default_rng(98)  # always the same noise, so always the same s
 
 THEME_INDEX = """[Sound Theme]
 Name=denchu
-Comment=transformer hum and crossing birds
+Comment=System sounds
 Inherits=ocean,freedesktop
 Directories=stereo
 

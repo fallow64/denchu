@@ -1,6 +1,6 @@
 "use strict";
 
-// Windows open like an overexposed photo that settles down, and burn out white when they close.
+// Windows fade from white when they open and to white when they close.
 
 function isAnimated(window) {
     const isOrdinary = window.normalWindow || window.dialog;

@@ -28,7 +28,7 @@ HEX_COLOUR = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 
 INDEX_HEADER = """[Icon Theme]
 Name={name}
-Comment=reprinted in fourteen inks
+Comment=Recoloured Papirus icons
 Inherits=Papirus-Dark,breeze-dark,hicolor
 Example=folder
 FollowsColorScheme=true

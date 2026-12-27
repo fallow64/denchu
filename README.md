@@ -1,14 +1,14 @@
 # denchū
 
-A Linux desktop set on one street under power lines, after *Serial Experiments Lain*. CachyOS and KDE Plasma 6.8, in a QEMU virtual machine or on a real computer. *Denchū* is the word for a utility pole.
+A dark KDE Plasma 6.8 desktop inspired by *Serial Experiments Lain*. It runs on CachyOS in a QEMU virtual machine, or on a real computer. *Denchū* means utility pole.
 
 ![Two terminals above the street at night](.github/screenshots/desktop.jpg)
 ![The app menu, with the names of running programs behind it](.github/screenshots/app-menu.jpg)
 
-- The four wires are the four desktops, and every bird is a window. Double-click one to go to its window.
-- Window shadows are holes. The names inside them are programs that are really running, and sometimes someone stands there.
-- The light follows the clock: moonlight by day, street lamps at night.
-- Apps are themed to match: Qt and GTK, Firefox, VS Code, LibreOffice, terminals, login and lock screen, icons, cursors and sounds.
+- The wallpaper has four wires for the four desktops, and a bird for every open window. Double-click a bird to go to its window.
+- Window shadows on the wallpaper show the names of running programs.
+- The light in the wallpaper changes with the time of day.
+- Themed: Qt and GTK, Firefox, VS Code, LibreOffice, terminals, login and lock screen, icons, cursors and sounds.
 
 ## Run it in a virtual machine
 
