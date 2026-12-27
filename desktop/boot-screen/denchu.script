@@ -5,32 +5,20 @@ Window.SetBackgroundBottomColor(0.105, 0.075, 0.130);
 width = Window.GetWidth();
 height = Window.GetHeight();
 
-dot = Image("dot.png");
 sitting = Image("bird.png");
 wings_up = Image("up.png");
 wings_down = Image("down.png");
 
-# ---------------------------------------------------------------- the wire, out of straight pieces
-
-PIECES = 60;
+# ---------------------------------------------------------------- the wire
 
 fun wire_y(t) {
     return height * 0.40 + 4 * height * 0.10 * t * (1 - t);
 }
 
-for (i = 0; i < PIECES; i++) {
-    from = i / PIECES;
-    to = (i + 1) / PIECES;
-    dx = width / PIECES;
-    dy = wire_y(to) - wire_y(from);
-    length = Math.Sqrt(dx * dx + dy * dy) + 2;
-    image = dot.Scale(length, 3).Rotate(Math.ATan2(dy, dx));
-
-    piece[i] = Sprite(image);
-    piece[i].SetX(from * width + dx / 2 - image.GetWidth() / 2);
-    piece[i].SetY((wire_y(from) + wire_y(to)) / 2 - image.GetHeight() / 2);
-    piece[i].SetOpacity(0.85);
-}
+# The same curve as a picture, because lines drawn here are jagged. It is made for a screen of 3840x2160, where it is 240 high
+# and begins 12 below its upper edge:   rsvg-convert wire.svg -o wire.png
+wire = Sprite(Image("wire.png").Scale(width, height * 240 / 2160));
+wire.SetY(height * 0.40 - height * 12 / 2160);
 
 # ---------------------------------------------------------------- the birds
 

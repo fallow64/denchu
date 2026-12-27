@@ -16,7 +16,7 @@ for home in /home/*/; do
 done
 
 [ "$(cat $installed 2>/dev/null)" = "$version" ] && exit 0
-plymouth display-message --text="Installing what changed" 2>/dev/null
+plymouth display-message --text="Installing" 2>/dev/null
 
 if "$here/install.sh"; then
     echo "$version" > $installed
