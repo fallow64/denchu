@@ -6,7 +6,6 @@
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
     "NoDefaultBookmarks": true,
-    "DisplayBookmarksToolbar": "never",
     "UserMessaging": {
       "SkipOnboarding": true,
       "FeatureRecommendations": false,
