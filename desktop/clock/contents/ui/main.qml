@@ -61,21 +61,24 @@ PlasmoidItem {
             anchors.left: parent.left
             anchors.leftMargin: 20
             anchors.top: parent.top
-            anchors.topMargin: 6
+            anchors.topMargin: 8
             text: Wire.time(Wire.now)
             font.family: Wire.display
-            font.pixelSize: 54
+            font.pixelSize: 48
             color: Kirigami.Theme.textColor
         }
         Text {
+            anchors.left: bigTime.right
+            anchors.leftMargin: 10
             anchors.right: parent.right
             anchors.rightMargin: 20
-            anchors.bottom: bigTime.bottom
-            anchors.bottomMargin: 12
+            anchors.verticalCenter: bigTime.verticalCenter
             horizontalAlignment: Text.AlignRight
-            text: Qt.formatDate(Wire.now, "dddd\nd MMMM")
+            text: Qt.formatDate(Wire.now, "dddd\nd MMM")
             font.family: Wire.sans
-            font.pixelSize: 13
+            font.pixelSize: 15
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 11
             color: Kirigami.Theme.textColor
         }
         Rectangle {
@@ -84,11 +87,12 @@ PlasmoidItem {
             anchors.right: parent.right
             anchors.top: bigTime.bottom
             anchors.margins: 18
-            anchors.topMargin: 2
-            height: 3
-            color: Kirigami.Theme.textColor
+            anchors.topMargin: 8
+            height: 1
+            color: Qt.alpha(Kirigami.Theme.textColor, 0.22)
         }
         Calendar.MonthView {
+            id: calendar
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: rule.bottom
@@ -97,6 +101,20 @@ PlasmoidItem {
             today: Wire.now
             showWeekNumbers: false
             borderOpacity: 0.2
+
+            // The clock always shows today. The heading describes the dates in the grid.
+            viewHeader.heading.text: {
+                const year = calendar.selectedYear;
+                if (calendar.calendarViewDisplayed === Calendar.MonthView.YearView) {
+                    const decade = year - year % 10;
+                    return decade + "–" + (decade + 9);
+                }
+                if (calendar.calendarViewDisplayed === Calendar.MonthView.MonthView)
+                    return String(year);
+                return calendar.selectedMonth + " " + year;
+            }
+            viewHeader.heading.font.family: Wire.display
+            viewHeader.heading.level: 1
         }
     }
 }
