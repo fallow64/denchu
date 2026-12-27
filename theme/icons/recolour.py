@@ -23,6 +23,7 @@ INKS = [
     "#8d1f31", "#c4616b", "#1d4a45", "#5f8f86", "#e4b400", "#b98a3a", "#2c3c5c", "#6f83a0",
 ]
 FOLDER_COLOURS = {"#5294e2": "#d0d5ce", "#4877b1": "#5b5560", "#1d344f": "#8d1f31"}
+DOLPHIN_COLOURS = {"#127bdc": "#d0d5ce", "#1f6394": "#8d1f31"}   # like the folders in it, with a dark red back
 
 HEX_COLOUR = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 
@@ -69,7 +70,7 @@ def nearest_ink(colour):
 
 
 def recolour(job):
-    source, target, is_folder = job
+    source, target, own_colours = job
     try:
         svg = source.read_text(encoding="utf8")
     except (OSError, UnicodeDecodeError):
@@ -80,7 +81,7 @@ def recolour(job):
         if len(digits) == 3:
             digits = "".join(digit * 2 for digit in digits)
         colour = "#" + digits
-        return is_folder and FOLDER_COLOURS.get(colour) or nearest_ink(colour)
+        return own_colours.get(colour) or nearest_ink(colour)
 
     target.write_text(HEX_COLOUR.sub(replacement, svg), encoding="utf8")
 
@@ -124,7 +125,10 @@ def main():
                 if icon.is_symlink():
                     replace_link(target / icon.name, os.readlink(icon))
                 elif icon.suffix == ".svg":
-                    jobs.append((icon, target / icon.name, context == "places"))
+                    own_colours = FOLDER_COLOURS if context == "places" else {}
+                    if icon.name == "org.kde.dolphin.svg":
+                        own_colours = DOLPHIN_COLOURS
+                    jobs.append((icon, target / icon.name, own_colours))
             if size_folder == "64x64":  # the biggest there is, so use it for everything bigger as well
                 section.update(Type="Scalable", MinSize="56", MaxSize="512")
         else:
