@@ -1,5 +1,6 @@
 // The desktop's layout: one bar at the bottom, and the street as the wallpaper.
 // Plasma runs this when the desktop is set up for the first time.
+const pinnedApps = findPinnedApps();
 for (const panel of panels()) {
     panel.remove();
 }
@@ -14,12 +15,32 @@ bar.opacity = "opaque";
 
 const apps = bar.addWidget("org.denchu.crossarm");
 apps.globalShortcut = "Alt+F1";   // KWin sends this when Super is pressed alone
-bar.addWidget("org.denchu.plates");
+const windowBar = bar.addWidget("org.denchu.plates");
+if (pinnedApps.length) {
+    windowBar.currentConfigGroup = ["General"];
+    windowBar.writeConfig("launchers", pinnedApps);
+}
 setUpTray(bar.addWidget("org.kde.plasma.systemtray"));
 bar.addWidget("org.denchu.address");
 
 for (const desktop of desktops()) {
     desktop.wallpaperPlugin = "org.denchu.town";
+}
+
+// The apps that are pinned to the bar now, whether it is KDE's or already ours
+function findPinnedApps() {
+    const taskBars = ["org.denchu.plates", "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"];
+    for (const panel of panels()) {
+        for (const widget of panel.widgets()) {
+            if (!taskBars.includes(widget.type))
+                continue;
+            widget.currentConfigGroup = ["General"];
+            const saved = String(widget.readConfig("launchers", ""));
+            if (saved)
+                return saved.split(",");
+        }
+    }
+    return [];
 }
 
 // Few icons, and all of them in the bar, so that there is no need for a menu with hidden ones.
