@@ -55,6 +55,11 @@ QtObject {
     property int desktops: 4
     property var windows: [0, 0, 0, 0]   // how many are open on each desktop
 
+    // The wallpapers of all monitors use these, so that a bird can fly from one to another. See CrossingBird.qml.
+    property var birdPlaces: ({})        // window id -> where its bird is: {x, y, size, screen}
+    signal birdCrosses(string windowId, var from, var to)
+    signal birdLanded(string windowId)
+
     function goTo(desktop) {
         DBus.SessionBus.asyncCall({
             service: "org.kde.KWin",

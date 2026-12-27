@@ -29,10 +29,10 @@ public Q_SLOTS:
         return {position.x(), position.y()};
     }
 
-    // of the main screen, in frames per second
-    Q_SCRIPTABLE double refreshRate() const
+    // of the screen at this place, in frames per second
+    Q_SCRIPTABLE double refreshRate(int x, int y) const
     {
-        const QScreen *screen = qGuiApp->primaryScreen();
+        const QScreen *screen = qGuiApp->screenAt(QPoint(x, y));
         return screen ? screen->refreshRate() : 60;
     }
 

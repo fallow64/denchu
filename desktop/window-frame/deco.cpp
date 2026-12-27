@@ -188,8 +188,8 @@ bool Frame::init()
     connect(window(), &DecoratedWindow::activeChanged, this, &Frame::refresh);
     connect(window(), &DecoratedWindow::paletteChanged, this, &Frame::refresh);
     connect(window(), &DecoratedWindow::maximizedChanged, this, &Frame::refresh);
-    connect(window(), &DecoratedWindow::widthChanged, this, &Frame::refresh);
-    connect(window(), &DecoratedWindow::heightChanged, this, &Frame::refresh);
+    connect(window(), &DecoratedWindow::widthChanged, this, &Frame::updateLayout);          // the shadow stays the same
+    connect(window(), &DecoratedWindow::heightChanged, this, &Frame::updateLayout);
     connect(settings().get(), &DecorationSettings::reconfigured, this, &Frame::refresh);
 
     auto repaintTitleBar = [this] {
@@ -206,7 +206,6 @@ void Frame::refresh()
 {
     updateLayout();
     updateShadow();
-    update();
 }
 
 void Frame::updateLayout()
@@ -224,6 +223,7 @@ void Frame::updateLayout()
     m_leftButtons->setPos(QPointF(isMaximized ? 6 : 8, 0));
     m_rightButtons->setSpacing(0);
     m_rightButtons->setPos(QPointF(size().width() - m_rightButtons->geometry().width() - outline, outline));
+    update();
 }
 
 // Only a thin dark edge. The real shadow falls on the houses, and is drawn by the wallpaper.

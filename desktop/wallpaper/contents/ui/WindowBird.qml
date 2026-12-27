@@ -9,9 +9,19 @@ Crow {
     required property var model
     required property int index
     required property Item town
+    required property point screenCorner  // of this monitor, among all monitors
 
     signal shooed(int direction)          // 1 = to the right, -1 = to the left
     signal activated
+
+    readonly property string screenName: Screen.name
+    property string windowId
+    Component.onCompleted: windowId = String(model.WinIdList)
+
+    property bool isSeated: false         // it has got its first seat
+    property bool isCrossing: false       // it comes from another monitor. Until it is here, CrossingBird is shown instead
+    property var seatAfterCrossing
+    visible: isSeated && !isCrossing
 
     // Where it sits, or where it is flying to. See findSeats() in main.qml.
     property int wire: 0
@@ -44,7 +54,10 @@ Crow {
         return standsAt.y - size - comingIn - hopping;
     }
 
-    NumberAnimation on landed {
+    NumberAnimation {
+        id: arrival
+        target: bird
+        property: "landed"
         from: 0
         to: 1
         duration: 1150
@@ -55,14 +68,49 @@ Crow {
     function sitDown(seat) {
         if (!seat)
             return;
+        if (isCrossing) {
+            seatAfterCrossing = seat;
+            return;
+        }
         desktop = seat.desktop;
         room = seat.room;
-        if (landed < 1) {
+        if (!isSeated) {
+            wire = seat.wire;
+            t = seat.t;
+            isSeated = true;
+            const from = Wire.birdPlaces[windowId];
+            if (from && from.screen !== screenName)
+                crossFrom(from);
+            else
+                arrival.start();
+            Wire.birdPlaces[windowId] = place();
+        } else if (landed < 1) {
             wire = seat.wire;
             t = seat.t;
         } else if (wire !== seat.wire || t !== seat.t) {
             const isFar = wire !== seat.wire || Math.abs(t - seat.t) > 0.1;
             flyTo(seat.wire, seat.t, isFar ? 40 : 9, isFar ? 620 : 300);
+        }
+    }
+
+    // Where it is among all monitors
+    function place() {
+        return { x: screenCorner.x + x + size / 2, y: screenCorner.y + y + size, size: size, screen: screenName };
+    }
+    function crossFrom(from) {
+        landed = 1;
+        isCrossing = true;
+        const to = place();
+        facesRight = to.x > from.x;
+        Wire.birdCrosses(windowId, from, to);
+    }
+    Connections {
+        target: Wire
+        function onBirdLanded(windowId) {
+            if (windowId !== bird.windowId || !bird.isCrossing)
+                return;
+            bird.isCrossing = false;
+            bird.sitDown(bird.seatAfterCrossing);
         }
     }
 

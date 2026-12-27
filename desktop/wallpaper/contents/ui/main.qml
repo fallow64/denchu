@@ -6,7 +6,7 @@ import org.kde.plasma.workspace.dbus as DBus
 import org.kde.taskmanager as TaskManager
 import org.denchu
 
-// The wallpaper: the street, with a bird on the wires for every window and the windows' shadows on the houses.
+// The wallpaper: the street, with a bird on the wires for every window on its monitor and the windows' shadows on the houses.
 // The lock screen has it as its background too.
 WallpaperItem {
     id: root
@@ -77,43 +77,96 @@ WallpaperItem {
         sortMode: TaskManager.TasksModel.SortDisabled
         filterByActivity: true
         activity: activityInfo.currentActivity
-        onCountChanged: assignSeats.restart()
-        onDataChanged: assignSeats.restart()
+        onCountChanged: assignSeats.start()
+        onDataChanged: assignSeats.start()
     }
 
-    property bool covered: false          // by a maximised or full screen window. Everything here pauses then
+    // Only the windows on this monitor. They are the ones with a bird here.
+    TaskManager.TasksModel {
+        id: tasksOnThisScreen
+        groupMode: tasks.groupMode
+        sortMode: tasks.sortMode
+        filterByActivity: true
+        activity: activityInfo.currentActivity
+        filterByScreen: true
+        screenGeometry: Qt.rect(root.Screen.virtualX, root.Screen.virtualY, root.Screen.width, root.Screen.height)
+        onCountChanged: assignSeats.start()
+        onDataChanged: assignSeats.start()
+    }
 
-    // Changes come in bursts, so this waits until things are quiet for a moment.
+    // Everything here pauses while you cannot see it.
+    readonly property bool covered: isBehindWindow || isBehindLockScreen
+    property bool isBehindWindow: false          // a maximised or full screen one, on this screen
+    property bool isBehindLockScreen: false
+    property bool hasShadows: false              // there are windows that throw one
+
+    DBus.SignalWatcher {
+        busType: DBus.BusType.Session
+        service: "org.freedesktop.ScreenSaver"
+        path: "/org/freedesktop/ScreenSaver"
+        iface: "org.freedesktop.ScreenSaver"
+
+        function dbusActiveChanged(isLocked) {
+            root.isBehindLockScreen = Boolean(isLocked) && !Wire.locked;     // the lock screen has a wallpaper too, which is not
+        }
+    }
+
+    // Changes come in bursts, so this collects them for a moment.
     Timer {
         id: assignSeats
         interval: 60
         onTriggered: {
             const Role = TaskManager.AbstractTasksModel;
             const windowsOnDesktop = [0, 0, 0, 0];
-            const windows = [];
-            let covered = false;
+            let isBehindWindow = false;
+            let hasShadows = false;
 
             for (let i = 0; i < tasks.count; i++) {
                 const task = tasks.makeModelIndex(i);
-                const desktops = tasks.data(task, Role.VirtualDesktops) || [];
-                const onAllDesktops = tasks.data(task, Role.IsOnAllVirtualDesktops) || !desktops.length;
-                const desktop = onAllDesktops ? Wire.desktop : Math.max(0, desktopInfo.desktopIds.indexOf(desktops[0]));
-                windows.push({ id: String(tasks.data(task, Role.WinIdList)), desktop: desktop });
-                windowsOnDesktop[desktop % 4]++;
+                windowsOnDesktop[root.desktopOf(tasks, task) % 4]++;
 
-                const fillsScreen = tasks.data(task, Role.IsMaximized) || tasks.data(task, Role.IsFullScreen);
-                if (fillsScreen && !tasks.data(task, Role.IsMinimized) && desktop === Wire.desktop)
-                    covered = true;
+                const desktops = tasks.data(task, Role.VirtualDesktops) || [];
+                const isOnThisDesktop = root.isOnAllDesktops(tasks, task) || desktops.includes(desktopInfo.currentDesktop);
+                if (!isOnThisDesktop || tasks.data(task, Role.IsMinimized))
+                    continue;
+                if (!tasks.data(task, Role.IsMaximized) && !tasks.data(task, Role.IsFullScreen))
+                    hasShadows = true;
+                else if (root.isOnThisScreen(tasks.data(task, Role.ScreenGeometry)))
+                    isBehindWindow = true;
             }
-            root.seats = root.findSeats(windows);
-            root.covered = covered;
+
+            const windowsWithBird = [];
+            for (let i = 0; i < tasksOnThisScreen.count; i++) {
+                const task = tasksOnThisScreen.makeModelIndex(i);
+                windowsWithBird.push({
+                    id: String(tasksOnThisScreen.data(task, Role.WinIdList)),
+                    desktop: root.desktopOf(tasksOnThisScreen, task)
+                });
+            }
+
+            root.seats = root.findSeats(windowsWithBird);
+            root.isBehindWindow = isBehindWindow;
+            root.hasShadows = hasShadows;
             Wire.windows = windowsOnDesktop;
         }
+    }
+    function isOnAllDesktops(model, task) {
+        const desktops = model.data(task, TaskManager.AbstractTasksModel.VirtualDesktops) || [];
+        return model.data(task, TaskManager.AbstractTasksModel.IsOnAllVirtualDesktops) || !desktops.length;
+    }
+    function desktopOf(model, task) {
+        if (isOnAllDesktops(model, task))
+            return Wire.desktop;
+        const desktops = model.data(task, TaskManager.AbstractTasksModel.VirtualDesktops);
+        return Math.max(0, desktopInfo.desktopIds.indexOf(desktops[0]));
+    }
+    function isOnThisScreen(screen) {
+        return !screen || (screen.x === root.Screen.virtualX && screen.y === root.Screen.virtualY);
     }
     Connections {
         target: Wire
         function onDesktopChanged() {
-            assignSeats.restart();
+            assignSeats.start();
         }
     }
 
@@ -126,7 +179,7 @@ WallpaperItem {
     readonly property real firstSeat: 0.12
     readonly property real lastSeat: 0.92
 
-    property var seats: []                 // one for every window, in the order of `tasks`: see findSeats()
+    property var seats: []                 // one for every window, in the order of `tasksOnThisScreen`: see findSeats()
     property var seatOfWindow: ({})        // window id -> its seat, so that birds stay where they are when others come and go
 
     // For every window: {wire, slot, t, desktop, room}, where `t` is for Town.wireAt() and `room` is the size a bird can have.
@@ -281,26 +334,33 @@ WallpaperItem {
     }
 
     // Asks our own service inside KWin: see desktop/window-frame/cursor.h. Without it nothing happens.
-    function askKWin(question, onAnswer) {
+    function askKWin(question, details, onAnswer) {
         DBus.SessionBus.asyncCall({
             service: "org.kde.KWin",
             path: "/org/denchu/Cursor",
             iface: "org.denchu.Cursor",
-            member: question
+            member: question,
+            arguments: details
         }, reply => onAnswer(reply.value), () => {});
     }
     property real refreshRate: 60
-    Component.onCompleted: askKWin("refreshRate", rate => root.refreshRate = Math.max(30, Number(rate) || 60))
+    function askRefreshRate() {
+        const corner = [new DBus.int32(root.Screen.virtualX), new DBus.int32(root.Screen.virtualY)];
+        askKWin("refreshRate", corner, rate => root.refreshRate = Math.max(30, Number(rate) || 60));
+    }
+    Component.onCompleted: askRefreshRate()
+    Screen.onNameChanged: askRefreshRate()
+    Screen.onVirtualXChanged: askRefreshRate()
 
     // She looks at the mouse. Only KWin knows where that is.
-    readonly property bool girlCanShow: !Wire.locked && (flood > 0 || tasks.count > 0)
+    readonly property bool girlCanShow: !Wire.locked && (flood > 0 || hasShadows)
     property point gaze: Qt.point(0, 0)
     Timer {
         running: root.girlCanShow && !root.covered
         interval: 33
         repeat: true
         onTriggered: {
-            root.askKWin("position", position => root.lookAt(position[0], position[1]));
+            root.askKWin("position", [], position => root.lookAt(position[0], position[1]));
         }
     }
     function lookAt(cursorX, cursorY) {
@@ -321,6 +381,7 @@ WallpaperItem {
         id: street
         anchors.fill: parent
         running: !root.covered
+        framesPerSecond: Wire.locked ? 30 : 60
         load: Wire.cpu
         traffic: Wire.traffic
         current: Wire.desktop
@@ -336,7 +397,7 @@ WallpaperItem {
 
             WindowShadow {
                 town: street
-                screenCorner: Qt.point(root.Screen.virtualX, root.Screen.virtualY)
+                screenCorner: root.screenCorner
                 currentDesktop: desktopInfo.currentDesktop
                 delay: 2.2 * 1000 / root.refreshRate   // the wallpaper is 2.2 frames late, as measured at 60 Hz
             }
@@ -345,21 +406,21 @@ WallpaperItem {
         birds: [
             Repeater {
                 id: windowBirds
-                model: Wire.locked ? 0 : tasks   // on the lock screen the birds are the letters that you type
+                model: Wire.locked ? 0 : tasksOnThisScreen   // on the lock screen the birds are the letters that you type
 
                 WindowBird {
                     id: bird
                     town: street
 
-                    Component.onCompleted: sitDown(root.seats[index])
+                    screenCorner: root.screenCorner
                     onShooed: direction => {
                         root.startled(wire, t, index);
                         flyAway(root.landingPlace(bird, direction));
                     }
-                    onActivated: tasks.requestActivate(tasks.makeModelIndex(index))
+                    onActivated: tasksOnThisScreen.requestActivate(tasksOnThisScreen.makeModelIndex(index))
                     Component.onDestruction: {
                         if (typeof street !== "undefined" && street)   // not when the whole wallpaper goes away
-                            departingBird.createObject(root, { startX: x, startY: y, size: size });
+                            root.sayGoodbye(bird);
                     }
 
                     Connections {
@@ -413,7 +474,52 @@ WallpaperItem {
         ]
     }
 
-    // The bird of a window that was closed
+    readonly property point screenCorner: Qt.point(Screen.virtualX, Screen.virtualY)
+
+    // A window was closed, or it went to another monitor. Then its bird waits here until the wallpaper there has a seat for it.
+    property var birdsWithoutSeat: ({})   // window id -> the bird that waits or crosses
+
+    function sayGoodbye(bird) {
+        const place = Wire.birdPlaces[bird.windowId];
+        const isElsewhere = place && place.screen !== bird.screenName;
+        if (!bird.visible || isElsewhere)
+            return;
+        const isOpen = isWindowOpen(bird.windowId);
+        if (isOpen)
+            Wire.birdPlaces[bird.windowId] = bird.place();
+        else
+            delete Wire.birdPlaces[bird.windowId];
+        const properties = { startX: bird.x, startY: bird.y, size: bird.size, mirrored: bird.mirrored, isWaiting: isOpen };
+        const departing = departingBird.createObject(root, Object.assign(properties, { windowId: bird.windowId }));
+        if (isOpen)
+            birdsWithoutSeat[bird.windowId] = departing;
+    }
+    function isWindowOpen(windowId) {
+        for (let i = 0; i < tasks.count; i++) {
+            if (String(tasks.data(tasks.makeModelIndex(i), TaskManager.AbstractTasksModel.WinIdList)) === windowId)
+                return true;
+        }
+        return false;
+    }
+    Connections {
+        target: Wire
+        function onBirdCrosses(windowId, from, to) {
+            root.birdsWithoutSeat[windowId]?.stop();
+            const details = { windowId: windowId, from: from, to: to, screenCorner: root.screenCorner };
+            root.birdsWithoutSeat[windowId] = crossingBird.createObject(root, details);
+        }
+        function onBirdLanded(windowId) {
+            root.birdsWithoutSeat[windowId]?.stop();
+            delete root.birdsWithoutSeat[windowId];
+        }
+    }
+    Component {
+        id: crossingBird
+
+        CrossingBird {}
+    }
+
+    // Flies away and is gone
     Component {
         id: departingBird
 
@@ -421,13 +527,29 @@ WallpaperItem {
             id: departing
             required property real startX
             required property real startY
+            required property string windowId
+            property bool isWaiting: false
             property real progress: 0
 
-            flying: true
+            flying: !isWaiting
             x: startX - progress * street.width * 0.5
             y: startY - progress * street.height * 0.5
 
+            function stop() {
+                visible = false;   // destroy() can take a frame
+                destroy();
+            }
+            Timer {   // nobody has a seat for it: the other monitor may have another wallpaper
+                running: departing.isWaiting
+                interval: 400
+                onTriggered: {
+                    delete root.birdsWithoutSeat[departing.windowId];
+                    delete Wire.birdPlaces[departing.windowId];
+                    departing.isWaiting = false;
+                }
+            }
             NumberAnimation on progress {
+                running: !departing.isWaiting
                 from: 0
                 to: 1
                 duration: 1500
