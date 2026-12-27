@@ -293,19 +293,11 @@ FocusScope {
                 color: categoryItem.selected ? Wire.enamel : menu.textColor
             }
 
-            // Resting on a category opens it, as in Plasma's menu. Brushing past does not.
             MouseArea {
                 id: categoryMouse
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: menu.category = categoryItem.index
-                onEntered: restingHere.start()
-                onExited: restingHere.stop()
-            }
-            Timer {
-                id: restingHere
-                interval: 130
-                onTriggered: menu.category = categoryItem.index
             }
         }
     }
