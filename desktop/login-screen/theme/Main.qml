@@ -10,6 +10,7 @@ FocusScope {
     property string userName
     property string sessionName
     property string message
+    property int leavingBirds: 0       // the letters of a wrong password, while they fly away
     readonly property real unit: height / 1080
 
     width: 1920
@@ -17,6 +18,11 @@ FocusScope {
     focus: true
     Component.onCompleted: password.forceActiveFocus()
 
+    function startOver() {
+        password.text = "";
+        password.enabled = true;
+        password.forceActiveFocus();
+    }
     function chooseUser(step) {
         userIndex = (userIndex + step + userModel.count) % userModel.count;
         password.forceActiveFocus();
@@ -59,18 +65,15 @@ FocusScope {
         anchors.fill: parent
         current: Math.min(3, Math.floor((password.text.length - 1) / 12))   // the wire the next bird lands on
         hasGirl: false
+        framesPerSecond: 30
         flood: 2.6
         floodOrigin: Qt.point(0.03, 0.5)
 
         birds: Flock {
             id: flock
             town: town
-            count: password.text.length
-            onGone: {
-                password.text = "";
-                password.enabled = true;
-                password.forceActiveFocus();
-            }
+            count: Math.min(48, root.leavingBirds || password.text.length)     // 48 is how many fit
+            onGone: root.leavingBirds = 0
         }
 
         NumberAnimation on flood {
@@ -92,6 +95,8 @@ FocusScope {
     Connections {
         target: sddm
         function onLoginFailed() {
+            root.leavingBirds = password.text.length;
+            root.startOver();                       // you can type again at once
             root.message = "wrong password";
             flock.scare();
             goDark.stop();
@@ -112,7 +117,6 @@ FocusScope {
         focus: true
         echoMode: TextInput.Password
         cursorVisible: false
-        maximumLength: 48
         onTextEdited: root.message = ""
         onAccepted: {
             enabled = false;

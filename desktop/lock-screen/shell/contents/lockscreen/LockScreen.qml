@@ -17,6 +17,8 @@ Item {
     signal notificationRepeated
 
     property string message
+    property string waitingPassword    // typed while PAM still makes you wait for the last wrong one
+    property int leavingBirds: 0       // the letters of a wrong password, while they fly away
     readonly property real unit: height / 1080
 
     implicitWidth: 800
@@ -34,6 +36,8 @@ Item {
         password.forceActiveFocus();
     }
     function startOver() {
+        answerTookTooLong.stop();
+        waitingPassword = "";
         password.text = "";
         password.enabled = true;
         password.forceActiveFocus();
@@ -49,10 +53,19 @@ Item {
         function onFailed(kind) {
             if (kind !== 0)   // not the password but a fingerprint reader or a smart card
                 return;
+            answerTookTooLong.stop();
+            root.leavingBirds = password.text.length;
+            root.startOver();
             root.message = "wrong password";
             Wire.scare();
-            birdsTookTooLong.restart();
             authenticator.startAuthenticating();
+        }
+        function onInPasswordDelayChanged() {
+            if (!authenticator.inPasswordDelay && root.waitingPassword) {
+                authenticator.respond(root.waitingPassword);
+                root.waitingPassword = "";
+                answerTookTooLong.restart();
+            }
         }
         function onInfoMessageChanged() {
             if (authenticator.infoMessage)
@@ -64,19 +77,34 @@ Item {
         }
     }
 
-    // After a wrong password the field is empty and usable again once the birds are gone. Being able to unlock must not depend
-    // on an animation, so it also happens without them.
+    // You can type again at once. New birds come when the old ones are gone.
     Connections {
         target: Wire
         function onScared() {
-            birdsTookTooLong.stop();
-            root.startOver();
+            root.leavingBirds = 0;
         }
     }
+    Binding {
+        target: Wire
+        property: "typed"
+        value: root.leavingBirds || password.text.length
+    }
+
+    // A password that arrives when PAM is not asking for one is lost without an error. So keep it asking, and if there is no
+    // answer at all, let you type it again.
     Timer {
-        id: birdsTookTooLong
-        interval: 1500
-        onTriggered: root.startOver()
+        interval: 1000
+        repeat: true
+        running: !authenticator.unlocked
+        onTriggered: authenticator.startAuthenticating()
+    }
+    Timer {
+        id: answerTookTooLong
+        interval: 10000
+        onTriggered: {
+            root.startOver();
+            root.message = "no answer, try again";
+        }
     }
 
     SessionManagement {
@@ -101,7 +129,6 @@ Item {
         cursorVisible: false
         inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
-        onTextChanged: Wire.typed = text.length
         onTextEdited: {
             root.message = "";
             if (text.length === 1)
@@ -111,7 +138,12 @@ Item {
             if (!text)
                 return;
             enabled = false;
-            authenticator.respond(text);
+            if (authenticator.inPasswordDelay) {
+                root.waitingPassword = text;
+            } else {
+                authenticator.respond(text);
+                answerTookTooLong.restart();
+            }
         }
         Keys.onEscapePressed: text = ""
     }
