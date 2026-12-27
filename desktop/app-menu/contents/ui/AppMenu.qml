@@ -487,7 +487,7 @@ FocusScope {
                 Column {
                     anchors.left: resultIcon.right
                     anchors.leftMargin: 12
-                    anchors.right: resultKind.left
+                    anchors.right: keys.visible ? keys.left : resultKind.left
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -498,15 +498,26 @@ FocusScope {
                     }
                     Label {
                         width: parent.width
-                        visible: text !== ""
+                        visible: !keys.visible && text !== ""
                         text: result.model.subtext || ""
                         elide: Text.ElideMiddle
                         font.pixelSize: 11
                         color: menu.faintTextColor
                     }
                 }
+                ShortcutKeys {
+                    id: keys
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    shortcuts: result.model.matchId === "krunner_keys" ? result.model.subtext || "" : ""
+                    selected: resultList.currentIndex === result.index
+                    // Fall back to the normal two-line result for unusually long bindings.
+                    visible: shortcuts !== "" && implicitWidth <= result.width / 2
+                }
                 Label {
                     id: resultKind
+                    visible: !keys.visible
                     anchors.right: parent.right
                     anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
