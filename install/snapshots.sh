@@ -1,5 +1,6 @@
 #!/bin/bash
-# Offers to take btrfs snapshots of the system and of /home. ../install.sh runs this before it changes anything.
+# Offers to take btrfs snapshots of the system and of /home. ../install.sh runs this before the first install, and before an
+# update of the boot screen or the login screen.
 #
 # They go next to the original subvolumes: @ gets @-before-denchu-DATE. denchu-remove does not need them. They are for when it is
 # not enough, and how to use them is written to denchu-undo-DATE.txt in your home folder.
@@ -45,6 +46,8 @@ manual=$(getent passwd "$owner" | cut -d: -f6)/denchu-undo${suffix#-before-dench
 uuid=$(findmnt -no UUID /)
 system=$(subvolume_of /)
 boot_device=$(findmnt -no UUID /boot || true)
+is_update=false          # then the snapshot has an older denchū in it, and your settings have to stay the way they are
+[ ! -d /usr/lib/denchu ] || is_update=true
 {
     cat <<TEXT
 HOW TO UNDO DENCHU
@@ -88,14 +91,24 @@ TEXT
     sudo cp -r /mnt$system$boot_copy/. /tmp/boot
 TEXT
     fi
-    cat <<TEXT
-    sync
+    echo "    sync"
+    if $is_update; then
+        cat <<TEXT
+    sudo reboot
+
+This goes back to the denchu from before the update. To remove it completely, run denchu-remove afterwards.
+TEXT
+    else
+        cat <<TEXT
     cp -a ~/.local/state/denchu/before/. ~/
     rm -r ~/.local/state/denchu ~/.local/state/denchu-setup-done
     sudo reboot
 
 The lines with "cp -a" and "rm -r" put back your old Plasma settings. From a live USB, leave them out: run them later, after
 you log in on the text console, and restart again.
+TEXT
+    fi
+    cat <<TEXT
 
 The replaced system stays in $system-broken. Subvolumes inside of it, such as those of Docker, are still there. Move them
 back if you have any, then delete it like the snapshots below.

@@ -44,7 +44,7 @@ Change the files here, not the installed ones, then run `./install.sh` again. It
 
 To undo it, run `denchu-remove`. It also works if the install stopped halfway. It deletes what was installed and puts back the settings and files from before. What you changed in those settings since then is kept in `~/denchu-removed-*`. Packages that `install.sh` added stay. The old shortcuts come back when you log in the next time.
 
-On btrfs, `install.sh` also offers to take snapshots of the system and of `/home` first, for when `denchu-remove` is not enough. How to go back to them, and how to delete them, is written to `~/denchu-undo-DATE.txt`.
+On btrfs, `install.sh` also offers to take snapshots of the system and of `/home` before the first install, and before updates that change the boot or login screen. They are for when `denchu-remove` is not enough. How to go back to them, and how to delete them, is written to `~/denchu-undo-DATE.txt`.
 
 ## Keys
 

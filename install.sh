@@ -66,6 +66,14 @@ session_parts() {
 }
 bar_layout() { fingerprint /usr/share/denchu/layout.js; }
 
+# These are what could keep you out of your computer, so then it offers a snapshot too.
+differs() { [ -n "$(rsync -rcn --out-format=%n "$@")" ]; }          # differs FOLDER/ INSTALLED_FOLDER/
+if [ -t 0 ] && { differs desktop/boot-screen/ /usr/share/plymouth/themes/denchu/ ||
+                 differs desktop/login-screen/theme/ /usr/share/sddm/themes/denchu/; }; then
+    echo "This update changes the boot screen or the login screen."
+    sudo install/snapshots.sh
+fi
+
 old_desktop=$(desktop_parts)
 old_session=$(session_parts)
 old_layout=$(bar_layout)
