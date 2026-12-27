@@ -1,8 +1,0 @@
-[KTextEditor Renderer]
-Auto Color Theme Selection=false
-Color Theme=denchu
-Line Height Multiplier=1.15
-Text Font=IBM Plex Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-
-[General]
-Show welcome view for new window=false

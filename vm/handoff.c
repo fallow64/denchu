@@ -1,4 +1,4 @@
-// Four small things QEMU's window does not do by itself. denchu.sh builds this file and preloads it into QEMU.
+// Four small things QEMU's window does not do by itself. vm.sh builds this file and preloads it into QEMU.
 //
 //   1. Ctrl+Alt+G minimises the VM, which gives the keyboard back to the real desktop. QEMU's own Ctrl+Alt+G lives in
 //      its menu bar and is dead whenever that is hidden.

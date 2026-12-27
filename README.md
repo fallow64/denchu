@@ -16,37 +16,35 @@ You need an x86-64 computer with KVM, `qemu-full` and `edk2-ovmf`, and Docker to
 
 ```sh
 vm/image/build.sh      # once, about ten minutes
-./denchu.sh            # or: RES=2560x1440 MEM=8G ./denchu.sh full
+./vm.sh                # or: RES=2560x1440 MEM=8G ./vm.sh full
 ```
 
 Log in as `lain`, password `lain`. Ctrl+Alt+G gives the keyboard back to your own desktop, and Ctrl+Alt+F switches full screen. `shared/` is the folder `~/Shared` inside the VM; screenshots land there.
 
-After you change something in this repository, start the VM again and it installs the change before the login screen. This also puts the settings of the desktop back to the defaults; dotfiles that differ are kept as `*.before-denchu`.
+After you change something in this repository, start the VM again and it installs the change before the login screen. Settings that you changed yourself stay.
 
 ## Install it on a real computer
 
 For Arch or CachyOS with Plasma 6.8. This replaces your login screen, boot screen, panels, shortcuts and theme, and Firefox's `policies.json`.
 
 ```sh
-sudo pacman -S --needed base-devel cmake extra-cmake-modules kcoreaddons kdecoration \
-    papirus-icon-theme plymouth sddm rsync
-sudo install/install.sh
-denchu-setup           # as yourself, not with sudo
+./install.sh           # as yourself, not with sudo
 ```
 
 ### Changing things afterwards
 
-Change the files here, not the installed ones, then run `./update.sh`. It installs what changed and restarts only what needs it. Your bar stays as it is.
+Change the files here, not the installed ones, then run `./install.sh` again. It installs what changed and restarts only what needs it. Your bar stays as it is.
 
-- What you change in System Settings is saved on your computer as usual, but does not end up here. To have it on every computer, add it to `install/user-setup.sh`.
-- `dotfiles/home/` is copied over your own files. Those that differ are kept as `*.before-denchu`. For Alacritty, put your own settings in `~/.config/alacritty/own.toml`.
+- What you change in System Settings stays as you set it, but does not end up here. To have it on every computer, add it to `install/user-setup.sh`.
+- Files from `dotfiles/home/` are only copied again if they changed here. If you had changed yours too, it is kept as `*.yours-DATE`. For Alacritty, put your own settings in `~/.config/alacritty/own.toml`.
+- After an update to a new version of Plasma, run `./install.sh` again, so that the widget style matches it. The window frames are compiled again by themselves.
 - `denchu-setup` starts over: it also rebuilds the bar from `desktop/layout.js`, with the apps that you have pinned.
 
 ### Removing it
 
-To undo it, run `denchu-remove`. It deletes what was installed and puts back the settings and files from before. What you changed in those settings since then is kept in `~/denchu-removed-*`. The packages from the first command stay.
+To undo it, run `denchu-remove`. It also works if the install stopped halfway. It deletes what was installed and puts back the settings and files from before. What you changed in those settings since then is kept in `~/denchu-removed-*`. Packages that `install.sh` added stay. The old shortcuts come back when you log in the next time.
 
-On btrfs, `install.sh` also offers to take snapshots of the system and of `/home` first, for when `denchu-remove` is not enough. How to go back to them, and how to delete them, is written to `~/denchu-undo.txt`.
+On btrfs, `install.sh` also offers to take snapshots of the system and of `/home` first, for when `denchu-remove` is not enough. How to go back to them, and how to delete them, is written to `~/denchu-undo-DATE.txt`.
 
 ## Keys
 

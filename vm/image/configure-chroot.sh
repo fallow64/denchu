@@ -25,17 +25,7 @@ if compgen -G "$setup/aurpkg/*.pkg.tar.zst" >/dev/null; then
     pacman -U --noconfirm $setup/aurpkg/*.pkg.tar.zst
 fi
 
-# ---- the desktop, installed just as on a real machine
-$setup/denchu/install/install.sh
-as_lain bash /usr/lib/denchu/user-setup.sh
-as_lain mkdir -p /home/lain/.local/state
-as_lain touch /home/lain/.local/state/denchu-user-ready             # so that denchu-setup does not do it again at the first login
-
-# ---- booting
-cat > /etc/fstab <<'FSTAB'
-LABEL=denchu / btrfs rw,noatime,compress=zstd:3 0 0
-LABEL=DENCHU /boot vfat rw,noatime,umask=0077 0 2
-FSTAB
+# ---- the initramfs. Installing the boot screen makes it
 cat > /etc/mkinitcpio.conf <<'MKINITCPIO'
 MODULES=(virtio_gpu virtio_pci virtio_blk btrfs)
 BINARIES=()
@@ -43,7 +33,19 @@ FILES=()
 HOOKS=(base systemd plymouth modconf keyboard sd-vconsole block filesystems)
 COMPRESSION="zstd"
 MKINITCPIO
-mkinitcpio -P
+
+# ---- the desktop, installed just as on a real machine
+$setup/denchu/install/system.sh
+as_lain bash /usr/lib/denchu/user-setup.sh
+as_lain mkdir -p /home/lain/.local/state
+as_lain install -Dm644 -t /home/lain/.config/autostart /usr/share/denchu/denchu-first-run.desktop
+as_lain touch /home/lain/.local/state/denchu-user-ready             # so that denchu-setup does not do it again at the first login
+
+# ---- booting
+cat > /etc/fstab <<'FSTAB'
+LABEL=denchu / btrfs rw,noatime,compress=zstd:3 0 0
+LABEL=DENCHU /boot vfat rw,noatime,umask=0077 0 2
+FSTAB
 
 if ! bootctl install --esp-path=/boot --no-variables; then          # it is picky about not being on a real partition
     mkdir -p /boot/EFI/{BOOT,systemd}
@@ -65,11 +67,14 @@ ENTRY
 # ---- services
 systemctl enable NetworkManager sddm bluetooth fstrim.timer systemd-timesyncd qemu-guest-agent || true
 systemctl set-default graphical.target
+# A virtual graphics card forgets everything when the VM sleeps, and the desktop never comes back from it.
+systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
 
 if [ -f $setup/vmkey.pub ]; then                                    # DEV=1, see build.sh
     systemctl enable sshd
     install -d -m700 -o lain -g lain /home/lain/.ssh
     install -m600 -o lain -g lain $setup/vmkey.pub /home/lain/.ssh/authorized_keys
+    echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/10-key-only.conf          # the password is in the README
     echo 'lain ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/z-dev
 fi
 

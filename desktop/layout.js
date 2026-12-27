@@ -27,20 +27,23 @@ for (const desktop of desktops()) {
     desktop.wallpaperPlugin = "org.denchu.town";
 }
 
-// The apps that are pinned to the bar now, whether it is KDE's or already ours
+// The apps that are pinned now, to all bars together, whether those are KDE's or already ours
 function findPinnedApps() {
     const taskBars = ["org.denchu.plates", "org.kde.plasma.icontasks", "org.kde.plasma.taskmanager"];
+    const pinned = [];
     for (const panel of panels()) {
         for (const widget of panel.widgets()) {
             if (!taskBars.includes(widget.type))
                 continue;
             widget.currentConfigGroup = ["General"];
             const saved = String(widget.readConfig("launchers", ""));
-            if (saved)
-                return saved.split(",");
+            for (const app of saved.split(",")) {
+                if (app && !pinned.includes(app))
+                    pinned.push(app);
+            }
         }
     }
-    return [];
+    return pinned;
 }
 
 // Few icons, and all of them in the bar, so that there is no need for a menu with hidden ones.

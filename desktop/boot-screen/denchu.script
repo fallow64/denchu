@@ -81,5 +81,5 @@ fun ask_nothing() {
 }
 Plymouth.SetDisplayNormalFunction(ask_nothing);
 
-# update.sh says what it is doing
+# update-vm.sh says what it is doing
 Plymouth.SetMessageFunction(show);

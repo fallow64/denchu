@@ -1,11 +1,12 @@
 #!/bin/bash
-# Offers to take btrfs snapshots of the system and of /home. install.sh runs this before it changes anything.
+# Offers to take btrfs snapshots of the system and of /home. ../install.sh runs this before it changes anything.
 #
-# They go next to the original subvolumes: @ gets @-before-denchu. denchu-remove does not need them. They are for when it is
-# not enough, and how to use them is written to denchu-undo.txt in your home folder.
+# They go next to the original subvolumes: @ gets @-before-denchu-DATE. denchu-remove does not need them. They are for when it is
+# not enough, and how to use them is written to denchu-undo-DATE.txt in your home folder.
 set -euo pipefail
 
 device_of() { findmnt -no SOURCE --nofsroot "$1"; }
+suffix=-before-denchu-$(date +%Y-%m-%d-%H%M)
 subvolume_of() { findmnt -no FSROOT "$1"; }         # like /@
 
 # A system that is not in a subvolume of its own cannot be swapped for a snapshot.
@@ -32,19 +33,15 @@ if mountpoint -q /boot; then
 fi
 for place in "${places[@]}"; do
     subvolume=$(subvolume_of "$place")
-    snapshot=$subvolume-before-denchu
-    if [ -e "$mount_point$snapshot" ]; then
-        echo "There already is a snapshot $snapshot; keeping that one."
-    else
-        btrfs subvolume snapshot -r "$place" "$mount_point$snapshot" >/dev/null
-        echo "Snapshot of $place: $snapshot"
-    fi
+    snapshot=$subvolume$suffix
+    btrfs subvolume snapshot -r "$place" "$mount_point$snapshot" >/dev/null
+    echo "Snapshot of $place: $snapshot"
 done
 rm -rf "$boot_copy"
 
 # ---- how to use them
 owner=${SUDO_USER:-root}
-manual=$(getent passwd "$owner" | cut -d: -f6)/denchu-undo.txt
+manual=$(getent passwd "$owner" | cut -d: -f6)/denchu-undo${suffix#-before-denchu}.txt
 uuid=$(findmnt -no UUID /)
 system=$(subvolume_of /)
 boot_device=$(findmnt -no UUID /boot || true)
@@ -70,7 +67,7 @@ The old files are in these folders. Copy out what you need, then: sudo umount /m
 
 TEXT
     for place in "${places[@]}"; do
-        echo "    /mnt$(subvolume_of "$place")-before-denchu      $place"
+        echo "    /mnt$(subvolume_of "$place")$suffix      $place"
     done
     cat <<TEXT
 
@@ -82,7 +79,7 @@ it is. From the text console, or from a live USB:
 
     sudo mount -o subvolid=5 UUID=$uuid /mnt
     sudo mv /mnt$system /mnt$system-broken
-    sudo btrfs subvolume snapshot /mnt$system-before-denchu /mnt$system
+    sudo btrfs subvolume snapshot /mnt$system$suffix /mnt$system
 TEXT
     if [ -n "$boot_device" ]; then
         cat <<TEXT
@@ -94,10 +91,11 @@ TEXT
     cat <<TEXT
     sync
     cp -a ~/.local/state/denchu/before/. ~/
+    rm -r ~/.local/state/denchu ~/.local/state/denchu-setup-done
     sudo reboot
 
-The line with "cp -a ~/" puts back your old Plasma settings. From a live USB, leave it out: run it later, after you log in on
-the text console, and restart again.
+The lines with "cp -a" and "rm -r" put back your old Plasma settings. From a live USB, leave them out: run them later, after
+you log in on the text console, and restart again.
 
 The replaced system stays in $system-broken. Subvolumes inside of it, such as those of Docker, are still there. Move them
 back if you have any, then delete it like the snapshots below.
@@ -110,7 +108,7 @@ They keep everything that you delete or change on the disk, so do not keep them 
     sudo mount -o subvolid=5 UUID=$uuid /mnt
 TEXT
     for place in "${places[@]}"; do
-        echo "    sudo btrfs subvolume delete /mnt$(subvolume_of "$place")-before-denchu"
+        echo "    sudo btrfs subvolume delete /mnt$(subvolume_of "$place")$suffix"
     done
     echo "    sudo umount /mnt"
 } > "$manual"

@@ -1,31 +1,59 @@
 #!/bin/bash
-# Sets up one user: theme, fonts, shortcuts, app settings. denchu-setup runs this as that user. Safe to run again.
+# Sets up one user: theme, fonts, shortcuts, app settings. Runs as that user.
+#
+# Safe to run again: it applies what is new or different since the last time, and leaves the rest as you have changed it.
+# denchu-setup applies everything again.
 set -u
 shipped=/usr/share/denchu/dotfiles
+source /usr/lib/denchu/shortcuts.sh
+
+state=~/.local/state/denchu
+mkdir -p $state/{before,shipped} || exit 1
+touch $state/{changed,applied} || exit 1
 
 # ---- for denchu-remove: a copy of everything in the home folder, from before this script changed it for the first time
-state=~/.local/state/denchu
-mkdir -p $state
-is_first_time=true
-if [ -e ~/.local/state/denchu-setup-done ] && [ ! -e $state/changed ]; then
-    is_first_time=false              # set up before denchu-remove existed, so the old settings are gone
-fi
-touch $state/changed
 
 # keep PATH ...   paths in the home folder, files or whole folders. Call this before changing them.
 keep() {
     local path
     for path in "$@"; do
-        ! grep -qxF "$path" $state/changed || continue
-        if $is_first_time && [ -e ~/"$path" ]; then
-            mkdir -p "$(dirname "$state/before/$path")"
-            cp -aT ~/"$path" "$state/before/$path"
+        ! is_kept "$path" || continue
+        if [ -e ~/"$path" ] || [ -L ~/"$path" ]; then
+            mkdir -p "$(dirname "$state/before/$path")" &&
+                cp -aT --remove-destination ~/"$path" "$state/before/$path" &&
+                replace_link "$path" ||
+                stop "Could not save $path, so it was not changed."
         fi
-        echo "$path" >> $state/changed
+        echo "$path" >> $state/changed || stop "The disk is full."
     done
 }
-mkdir -p $state/before
-$is_first_time || rmdir $state/before
+stop() {
+    echo "$1 Nothing after it was set up either." >&2
+    exit 1
+}
+is_kept() {          # or the folder that it is in
+    local path=$1
+    while [ "$path" != . ]; do
+        ! grep -qxF "$path" $state/changed || return 0
+        path=$(dirname "$path")
+    done
+    return 1
+}
+# If it is a link, perhaps to a folder with your dotfiles, change a copy and not what it points to.
+replace_link() {
+    [ -L ~/"$1" ] || return 0
+    [ -e ~/"$1" ] || { rm ~/"$1"; return; }
+    cp -rL ~/"$1" ~/"$1.denchu-new" && rm ~/"$1" && mv -T ~/"$1.denchu-new" ~/"$1"
+}
+
+# is_new NAME [VALUE]   false if this was the value the last time too. So a setting that you change yourself stays that way.
+is_new() {
+    local line="$1=${2:-}"
+    ! grep -qxF -- "$line" $state/applied || return 1
+    name="$1=" awk 'index($0, ENVIRON["name"]) != 1' $state/applied > $state/applied.new
+    echo "$line" >> $state/applied.new
+    mv $state/applied.new $state/applied
+}
 
 # Plasma changes these itself when it gets another theme or other panels.
 keep .config/{kdedefaults,kcminputrc,kdeglobals,plasmarc,plasmashellrc,plasma-org.kde.plasma.desktop-appletsrc} \
@@ -37,7 +65,9 @@ set_in() {
     shift 2
     keep ".config/$file"
     while [ $# -gt 0 ]; do
-        kwriteconfig6 --file "$file" --group "$group" --key "$1" "$2"
+        if is_new "$file [$group] $1" "$2"; then
+            kwriteconfig6 --file "$file" --group "$group" --key "$1" "$2"
+        fi
         shift 2
     done
 }
@@ -90,6 +120,10 @@ set_in ksmserverrc General loginMode emptySession
 set_in kxkbrc Layout Options caps:super ResetOldOptions true
 
 # ---- shortcuts
+shortcuts=~/.config/kglobalshortcutsrc
+keep .config/kglobalshortcutsrc
+touch $shortcuts
+shortcuts_before=$(sha256sum $shortcuts)
 tab=$'\t'       # goes between two shortcuts for the same thing
 
 # shortcut COMPONENT ACTION KEYS DEFAULT DESCRIPTION
@@ -111,33 +145,38 @@ shortcut plasmashell show-on-mouse-pos none Meta+V "Show Clipboard Items at Mous
 shortcut plasmashell "manage activities" none Meta+Q "Show Activity Switcher"
 
 # opens APP KEYS
-opens() { kwriteconfig6 --file kglobalshortcutsrc --group services --group "$1.desktop" --key _launch "$2"; }
+opens() {
+    ! is_new "$1 opens with" "$2" ||
+        kwriteconfig6 --file kglobalshortcutsrc --group services --group "$1.desktop" --key _launch "$2"
+}
 opens Alacritty Meta+T
 opens firefox Meta+V
 opens org.kde.dolphin Meta+H
 opens systemsettings "Tools${tab}Meta+E"
 opens org.kde.krunner "Search${tab}Alt+Space${tab}Alt+F2${tab}Meta+Space"
 
-# ---- the bar: its menus open at the size they were designed for, not at one that Plasma remembers
-panels=~/.config/plasma-org.kde.plasma.desktop-appletsrc
-if [ -f $panels ]; then
-    sed -i '/^popup\(Height\|Width\)=/d' $panels
-
-    # A bar from before layout.js set up the tray still has KDE's music player in it. Do here what layout.js does.
-    if grep -q '^extraItems=.*mediacontroller' $panels; then
-        unwanted='plasma\.mediacontroller|plasma\.weather|plasma\.dwellclicker|kdeconnect|kscreen'
-        compgen -G '/sys/class/power_supply/BAT*' >/dev/null || unwanted+='|plasma\.battery'
-        always=org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier
-        sed -Ei "/^extraItems=/{s/org\.kde\.($unwanted)(,|\$)//g; s/,\$//; s/\$/\nshownItems=$always/}" $panels
-    fi
+if [ "$shortcuts_before" != "$(sha256sum $shortcuts)" ]; then
+    use_shortcuts_at_next_login $shortcuts
 fi
 
+# ---- the bar: its menus open at the size they were designed for, not at one that Plasma remembers
+panels=~/.config/plasma-org.kde.plasma.desktop-appletsrc
+[ ! -f $panels ] || sed -i '/^popup\(Height\|Width\)=/d' $panels
+
 # ---- apps
-# Files of yours that differ are kept as NAME.before-denchu.
-(cd $shipped/home && find . -type f -printf '%P\n') | while IFS= read -r file; do
-    keep "$file" "$file.before-denchu"
-done
-rsync -rl --checksum --backup --suffix=.before-denchu $shipped/home/ ~/
+while IFS= read -r file; do
+    # the same as last time: whatever you did to yours since then stays
+    ! cmp -s "$shipped/home/$file" "$state/shipped/$file" || continue
+    keep "$file"
+    if [ -e "$state/shipped/$file" ] && [ -e ~/"$file" ] && ! cmp -s "$state/shipped/$file" ~/"$file"; then
+        yours=$file.yours-$(date +%Y-%m-%d-%H%M%S)
+        keep "$yours"
+        cp -a ~/"$file" ~/"$yours"
+        echo "There is a new ~/$file. Yours was different, and is now $(basename "$yours")."
+    fi
+    install -Dm644 "$shipped/home/$file" ~/"$file" || stop "Could not write $file."
+    install -Dm644 "$shipped/home/$file" "$state/shipped/$file"
+done < <(cd $shipped/home && find . -type f -printf '%P\n')
 
 # Alacritty reads own.toml as well, so what you had set there and we do not, such as shortcuts, stays.
 old_alacritty=$state/before/.config/alacritty/alacritty.toml
@@ -151,10 +190,30 @@ set_in konsolerc "Desktop Entry" DefaultProfile denchu.profile
 set_in konsolerc MainWindow MenuBar Disabled
 set_in konsolerc KonsoleWindow RememberWindowSize false
 set_in kwalletrc Wallet "First Use" false
+set_in katerc "KTextEditor Renderer" \
+    "Auto Color Theme Selection" false \
+    "Color Theme" denchu \
+    "Line Height Multiplier" 1.15 \
+    "Text Font" "$(font 'IBM Plex Mono' 10)"
+set_in katerc General "Show welcome view for new window" false
+
+# btop writes all of its settings back to this file, so only the ones about its looks are changed
+btop=~/.config/btop/btop.conf
+keep .config/btop/btop.conf
+touch $btop
+while IFS= read -r line; do
+    name=${line%% = *}
+    is_new "btop $name" "$line" || continue
+    if grep -q "^$name = " $btop; then
+        sed -i "s|^$name = .*|$line|" $btop
+    else
+        echo "$line" >> $btop
+    fi
+done < $shipped/btop.conf
 
 # VS Code: only if you have no settings of your own
 vscode=~/.config/Code/User/settings.json
-if [ ! -e $vscode ]; then
+if [ ! -e $vscode ] && is_new "VS Code"; then
     keep .config/Code/User/settings.json
     install -Dm644 $shipped/vscode-settings.json $vscode
 fi
@@ -179,19 +238,21 @@ if [ ! -e $firefox/profiles.ini ]; then
     cp $shipped/firefox/profiles.ini $firefox/
 fi
 
-# The profile that Firefox starts with. [Install...] says which, for every Firefox on the computer; the last one is ours.
+# The profile that was set up before, or else the one that Firefox starts with. [Install...] says which, for every Firefox on
+# the computer; the last one is ours.
 profile=$(awk -F= '/^\[/ { in_install = /^\[Install/ }
                    in_install && $1 == "Default" { print $2 }' $firefox/profiles.ini | tail -1)
-if [ -n "$profile" ] && [ -d "$firefox/$profile" ]; then
-    profile=${firefox#~/}/$profile
+profile=${firefox#~/}/$profile
+[ ! -e $state/firefox-profile ] || profile=$(cat $state/firefox-profile)
+if [ -d ~/"$profile" ] && [ "${profile%/}" != "${firefox#~/}" ]; then
     keep "$profile"/{user.js,denchu-start} "$profile"/chrome/{userChrome,userContent}.css
-    mkdir -p ~/"$profile/chrome"
+    mkdir -p ~/"$profile"/{chrome,denchu-start}          # denchu.cfg only does something in a profile with denchu-start
     cp $shipped/firefox/chrome/* ~/"$profile/chrome/"
 
     # Firefox copies what is in user.js to prefs.js. denchu-remove needs to know what was there before.
     if [ ! -e $state/firefox-prefs ]; then
         touch $state/firefox-prefs
-        if $is_first_time && [ -e ~/"$profile/prefs.js" ]; then
+        if [ -e ~/"$profile/prefs.js" ]; then
             grep -F "$(grep -oE '^user_pref\("[^"]+"' $shipped/firefox/user.js)" ~/"$profile/prefs.js" > $state/firefox-prefs
         fi
     fi
@@ -221,12 +282,12 @@ hidden=(
 mkdir -p ~/.local/share/applications
 for name in "${hidden[@]}"; do
     for entry in /usr/share/applications/$name.desktop; do       # not quoted, because of electron*
-        [ -f "$entry" ] || continue
+        [ -f "$entry" ] && is_new "hidden: $entry" || continue
         keep ".local/share/applications/$(basename "$entry")"
         sed -e '/^NoDisplay/d' -e 's/^\[Desktop Entry\]/&\nNoDisplay=true/' "$entry" \
             > ~/.local/share/applications/"$(basename "$entry")"
     done
 done
 
-# ---- so that update.sh knows whether this has to run again
+# ---- so that install.sh knows whether this has to run again
 cat "$0" $(find $shipped -type f | sort) | sha256sum > $state/version

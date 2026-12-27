@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 
 ssh_command="ssh -q -i build/vmkey -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 rsync -a --delete -e "$ssh_command" desktop theme dotfiles install lain@127.0.0.1:denchu/
-vm/dev/ssh.sh 'sudo ~/denchu/install/install.sh'
+vm/dev/ssh.sh 'sudo ~/denchu/install/system.sh'
 if [ "${1:-}" = --fresh ]; then
     vm/dev/ssh.sh 'bash /usr/lib/denchu/user-setup.sh'
 fi

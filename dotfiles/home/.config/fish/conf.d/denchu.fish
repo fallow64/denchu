@@ -9,7 +9,8 @@ set -g fish_color_operator 76aaa4
 set -g fish_color_redirection a078a6
 set -g fish_color_valid_path --underline
 alias ll 'ls -lh --color=auto'
-if status is-interactive; and not set -q DENCHU_SEEN
+# CachyOS's own fish settings already start fastfetch
+if status is-interactive; and not set -q DENCHU_SEEN; and not test -e /usr/share/cachyos-fish-config/cachyos-config.fish
     set -gx DENCHU_SEEN 1
     type -q fastfetch; and fastfetch
 end

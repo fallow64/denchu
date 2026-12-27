@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Uses the VM's screen, mouse and keyboard from a script. The VM must have been started with ./denchu.sh headless.
+"""Uses the VM's screen, mouse and keyboard from a script. The VM must have been started with ./vm.sh headless.
 
 usage: ctl.py COMMAND [COMMAND ...]
 

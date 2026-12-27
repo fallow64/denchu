@@ -20,9 +20,20 @@ put_back_firefox_prefs() {
     prefs=~/$(cat "$state/firefox-profile")/prefs.js
     [ -e "$prefs" ] || return 0
     ours=$(grep -oE '^user_pref\("[^"]+"' /usr/share/denchu/dotfiles/firefox/user.js)
-    { grep -vF "$ours"$'\nuser_pref("denchu.' "$prefs"; cat "$state/firefox-prefs"; } > "$prefs.new"
+    ours+=$'\nuser_pref("denchu.\n/denchu-start/'          # ours, and a home page that is our start page
+    { grep -vF "$ours" "$prefs"; cat "$state/firefox-prefs"; } > "$prefs.new"
     chmod --reference="$prefs" "$prefs.new"
     mv "$prefs.new" "$prefs"
+}
+
+# KWin still has our shortcuts in its memory and would write them into the file again.
+put_back_shortcuts() {
+    source /usr/lib/denchu/shortcuts.sh
+    if [ -e ~/.config/kglobalshortcutsrc ]; then
+        use_shortcuts_at_next_login ~/.config/kglobalshortcutsrc
+    else
+        use_shortcuts_at_next_login /dev/null
+    fi
 }
 
 put_back_settings() {
@@ -38,6 +49,7 @@ put_back_settings() {
         fi
     done < "$state/changed"
     put_back_firefox_prefs
+    put_back_shortcuts
     rm -rf "$state" ~/.local/state/denchu-{setup-done,user-ready}
 }
 
@@ -47,32 +59,46 @@ remove_from_system() {
     source /usr/lib/denchu/files.sh
     local file folder
 
-    for file in "${files[@]}"; do
-        rm -f "$file"
-        if [ -e "$saved/before$file" ]; then
-            cp -a "$saved/before$file" "$file"
-        fi
-        # folders that were made for our file
-        folder=$(dirname "$file")
-        while [ -d "$folder" ] && [ -z "$(ls -A "$folder")" ] && ! pacman -Qqo "$folder" >/dev/null 2>&1; do
-            rmdir "$folder"
-            folder=$(dirname "$folder")
-        done
-    done
+    # This program goes last, so that it can be run again if something stops it.
+    while IFS= read -r file; do
+        [ "$file" = /usr/bin/denchu-remove ] || put_back_file "$file"
+    done < $saved/files
 
-    if command -v plymouth-set-default-theme >/dev/null; then
+    # An install that stopped early has not touched the boot screen yet, so then there is nothing to put back.
+    if grep -qxF "$boot_settings" $saved/files && command -v plymouth-set-default-theme >/dev/null; then
         echo "Putting back the boot screen, about half a minute"
-        if [ -e "$saved/before$boot_settings" ]; then
-            cp -a "$saved/before$boot_settings" "$boot_settings"
-        else
-            plymouth-set-default-theme --reset
-        fi
+        [ -e "$saved/before$boot_settings" ] || plymouth-set-default-theme --reset
         rm -rf /usr/share/plymouth/themes/denchu
-        /usr/lib/plymouth/plymouth-update-initrd >/dev/null 2>&1 || echo "That did not work. Run: sudo mkinitcpio -P"
+        if ! /usr/lib/plymouth/plymouth-update-initrd > /tmp/denchu-boot.log 2>&1; then
+            cat /tmp/denchu-boot.log
+            echo "DO NOT RESTART YET. The files that start this computer could not be made again; the reason is above."
+            echo "Fix that, then run denchu-remove again. Or try: sudo mkinitcpio -P"
+            exit 1
+        fi
+        rm -f /tmp/denchu-boot.log
     fi
 
-    rm -rf "${folders[@]}" "$saved"
+    for folder in "${folders[@]}"; do
+        [ $folder = /usr/lib/denchu ] || rm -rf "$folder"
+    done
     fc-cache -f >/dev/null 2>&1 || true
+    put_back_file /usr/bin/denchu-remove
+    rm -rf $saved /usr/lib/denchu
+}
+
+put_back_file() {
+    local file=$1 folder
+    rm -f "$file"
+    if [ -e "$saved/before$file" ] || [ -L "$saved/before$file" ]; then
+        mkdir -p "$(dirname "$file")"
+        cp -a "$saved/before$file" "$file"
+    fi
+    # folders that were made for our file
+    folder=$(dirname "$file")
+    while [ -d "$folder" ] && [ -z "$(ls -A "$folder")" ] && ! pacman -Qqo "$folder" >/dev/null 2>&1; do
+        rmdir "$folder"
+        folder=$(dirname "$folder")
+    done
 }
 
 # ---- everything, in order
@@ -94,34 +120,28 @@ main() {
 
     echo "This removes denchū and puts back your old panels, shortcuts, theme and app settings."
     echo "Changes that you made to those since then go to $removed."
-    if [ ! -d "$state/before" ]; then
-        echo "There is no copy of older settings, so Plasma will start with its defaults."
+    if [ ! -f "$state/changed" ]; then
+        echo "Your own settings are back already, so only the system part is left."
     fi
     read -rp "Continue? [y/N] " answer
     [[ $answer = [yY]* ]] || exit 0
     sudo -v
 
-    # These write their settings when they stop, so that has to happen first.
-    local services=() service
-    for service in plasma-plasmashell plasma-kglobalaccel; do
-        if is_running $service; then
-            services+=($service)
-            systemctl --user stop $service
-        fi
-    done
+    rm -f ~/.config/autostart/denchu-first-run.desktop
+
+    # It writes its settings when it stops, so that has to happen first. It starts again even if something fails.
+    if is_running plasma-plasmashell; then
+        trap 'systemctl --user daemon-reload; systemctl --user start plasma-plasmashell' EXIT
+        systemctl --user stop plasma-plasmashell
+    fi
 
     [ ! -f "$state/changed" ] || put_back_settings
     sudo /usr/bin/denchu-remove --system
 
-    if [ ${#services[@]} -gt 0 ]; then
-        systemctl --user daemon-reload
-        systemctl --user start "${services[@]}" || true
-    fi
-
     echo
     echo "denchū is removed. Restart the computer now, before the screen locks."
-    if [ -f ~/denchu-undo.txt ]; then
-        echo "The btrfs snapshots are still there. When everything is as it was, delete them: part 4 of ~/denchu-undo.txt"
+    if compgen -G ~/"denchu-undo-*.txt" >/dev/null; then
+        echo "The btrfs snapshots are still there. When everything is as it was, delete them: part 4 of ~/denchu-undo-*.txt"
     fi
 }
 

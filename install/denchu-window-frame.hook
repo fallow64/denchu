@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = kdecoration
+
+[Action]
+Description = Compiling the window frames of denchu...
+When = PostTransaction
+Exec = /usr/lib/denchu/build-frame.sh --after-update

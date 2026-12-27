@@ -1,10 +1,15 @@
 #!/bin/bash
-# Sets up the current user. Safe to run again: it puts the bar, the theme and the app settings back to the defaults, but keeps
-# the apps that are pinned to the bar. After a change in the repository, update.sh does less.
+# Sets up the current user, on the desktop. Safe to run again: it puts the bar, the theme and the app settings back to the
+# defaults, but keeps the apps that are pinned to the bar. After a change in the repository, install.sh does less.
 #
 #   denchu-setup
-#   denchu-setup --first-login     what runs at every login, and only does something at the first
+#   denchu-setup --first-login     what runs at the next login, if install.sh was not run on the desktop
 state=~/.local/state
+
+# in_plasma SCRIPT   runs a script inside of Plasma's desktop, and prints what it prints
+in_plasma() {
+    gdbus call --session -d org.kde.plasmashell -o /PlasmaShell -m org.kde.PlasmaShell.evaluateScript "$1" 2>/dev/null
+}
 mkdir -p "$state"
 
 if [ "${1:-}" = --first-login ] && [ -e "$state/denchu-setup-done" ]; then
@@ -13,14 +18,20 @@ fi
 
 # The ready-made VM image did this part while it was built.
 if [ "${1:-}" != --first-login ] || [ ! -e "$state/denchu-user-ready" ]; then
-    /usr/lib/denchu/user-setup.sh
+    rm -rf "$state"/denchu/{applied,shipped}          # so that it applies everything
+    /usr/lib/denchu/user-setup.sh || exit 1
     plasma-apply-lookandfeel -a org.denchu.desktop >/dev/null 2>&1
-    for attempt in $(seq 40); do     # the desktop may still be starting
-        gdbus call --session -d org.kde.plasmashell -o /PlasmaShell -m org.kde.PlasmaShell.evaluateScript \
-            "$(cat /usr/share/denchu/layout.js)" >/dev/null 2>&1 && break
+    # The desktop may still be starting. layout.js needs the old bar, to see which apps are pinned to it.
+    for attempt in $(seq 40); do
+        [[ $(in_plasma 'print(panels().length)') != *[1-9]* ]] || break
         sleep .5
     done
+    if ! in_plasma "$(cat /usr/share/denchu/layout.js)" >/dev/null; then
+        echo "Plasma did not answer, so the bar is not set up. Run denchu-setup again on the desktop." >&2
+        exit 1
+    fi
     gdbus call --session -d org.kde.KWin -o /KWin -m org.kde.KWin.reconfigure >/dev/null 2>&1
 fi
 
 touch "$state/denchu-setup-done"
+rm -f ~/.config/autostart/denchu-first-run.desktop

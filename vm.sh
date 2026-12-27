@@ -1,15 +1,15 @@
 #!/bin/bash
 # Starts the denchu VM.
 #
-#   ./denchu.sh            in a window
-#   ./denchu.sh full       full screen
-#   ./denchu.sh headless   without any window, for development
+#   ./vm.sh            in a window
+#   ./vm.sh full       full screen
+#   ./vm.sh headless   without any window, for development
 #
 # Keys, while the VM has the pointer:
 #   Ctrl+Alt+G   minimise the VM and give the keyboard back
 #   Ctrl+Alt+F   full screen on and off
 #
-# Settings come from the environment: MEM=8G CPUS=6 RES=2560x1440 DISK=other.qcow2 ./denchu.sh
+# Settings come from the environment: MEM=8G CPUS=6 RES=2560x1440 DISK=other.qcow2 ./vm.sh
 #
 # If desktop/, theme/, dotfiles/ or install/ changed since the last start, the VM installs them before the login screen
 # appears. shared/ is ~/Shared inside the VM; screenshots taken there land in it.

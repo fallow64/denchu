@@ -1,4 +1,4 @@
-# Everything that install.sh puts on the system, for denchu-remove. Add new places here.
+# Where system.sh puts things, for denchu-remove. Add new folders here. Single files are remembered by `own` in system.sh.
 
 folders=(          # only have things of ours in them
     /usr/lib/denchu
@@ -21,17 +21,6 @@ folders=(          # only have things of ours in them
     /usr/share/union/styles/denchu
     /usr/share/code/resources/app/extensions/denchu-theme
 )
-files=(            # in folders that others use too. install.sh saves what was there before
-    /etc/firefox/policies/policies.json
-    /etc/sddm.conf.d/10-denchu.conf
-    /etc/xdg/autostart/denchu-first-run.desktop
-    /usr/bin/denchu-remove
-    /usr/bin/denchu-setup
-    /usr/lib/firefox/defaults/pref/denchu.js
-    /usr/lib/firefox/denchu.cfg
-    /usr/lib/qt6/plugins/org.kde.kdecoration3/liborg.denchu.decoration.so
-    /usr/lib/systemd/user/plasma-kwin_wayland.service.d/denchu.conf
-    /usr/share/color-schemes/Denchu.colors
-)
-saved=/var/lib/denchu          # the files that were there before, and the settings of the boot screen
+saved=/var/lib/denchu          # `files` lists what we put into folders that others use too, `before` has what was there before
 boot_settings=/etc/plymouth/plymouthd.conf
+frame_plugin=/usr/lib/qt6/plugins/org.kde.kdecoration3/liborg.denchu.decoration.so
