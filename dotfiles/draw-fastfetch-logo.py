@@ -1,54 +1,133 @@
 #!/usr/bin/env python3
-"""Draws the fastfetch logo: a crow on a wire in front of a red moon, in coloured half blocks.
+"""Draws the fastfetch logo: the girl from the wallpaper, in a hole full of dark red noise.
 
 usage: draw-fastfetch-logo.py > home/.config/fastfetch/logo.txt
 
-Needs rsvg-convert and Pillow. Every character is two pixels, one above the other.
+Needs rsvg-convert, Pillow and numpy. Every character is 2 x 3 dots (a Unicode "sextant") in two colours.
 """
 import io
+import re
 import subprocess
+from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
-COLUMNS, ROWS = 36, 17
+GIRL = Path(__file__).resolve().parent.parent / "desktop/components/art/her.svg"
 
-DRAWING = """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34">
-  <circle cx="19" cy="15.500" r="14.500" fill="#8d1f31"/>
-  <path d="M6 9 A14.500 14.500 0 0 1 33 12 A17 17 0 0 0 6 9 Z" fill="#cc5a68"/>
-  <path d="M7 10.500 L11 8.600 Q12.500 6 15.500 6.500 Q18 7 18.800 9.600 Q24 13 26.500 19 L32 29.500 L29.500 30.500
-           L24.500 25 Q19 26.500 15 22.500 Q11.500 18.500 12.300 12.500 L11.500 11.300 Z" fill="#17131c"/>
-  <path d="M18 14 Q23 17 25 23" stroke="#5b5560" stroke-width="1" fill="none"/>
-  <path d="M18.500 24 V28.500 M21.500 25 V29" stroke="#17131c" stroke-width="1.200"/>
-  <rect x="14" y="8" width="1" height="1" fill="#e4b400"/>
-  <path d="M0 26.500 Q18 31 36 27" stroke="#8f8ca3" stroke-width="1.300" fill="none"/>
-</svg>
-"""
+COLUMNS, ROWS = 27, 17
+DOTS = (COLUMNS * 2, ROWS * 3)
+CELL_ASPECT = 2.5  # how much taller than wide a character is in Alacritty
+OVERSAMPLING = 8  # everything is drawn this many times larger, then shrunk to dots
+
+# The part of her.svg that is shown: its left edge, top edge and height
+LEFT, TOP, HEIGHT = 74, 26, 182
+
+TERMINAL = (0x15, 0x14, 0x1C)
+ENAMEL = (0xEE, 0xF1, 0xEC)
+NIGHT = (0x0B, 0x0A, 0x10)
+REDS = ((0.44, (0x32, 0x12, 0x1B)), (0.51, (0x5A, 0x18, 0x26)), (0.58, (0x8D, 0x1F, 0x31)))  # from which noise level
+
+HAIR_CLIP_POSITION = (27, 31)
+HAIR_CLIP = (
+    "##   ##",
+    " ## ## ",
+    "  ###  ",
+    " ## ## ",
+    "##   ##",
+)
+
+# ---------------------------------------------------------------- the picture
 
 
-def color_code(layer, pixel):
-    return f"\033[{layer};2;{pixel[0]};{pixel[1]};{pixel[2]}m"
+def draw_noise(size):
+    """Soft random blotches: three layers of noise, from coarse to fine."""
+    random = np.random.default_rng(7)  # always the same noise, so always the same logo
+    level = np.zeros((size[1], size[0]))
+    for columns, strength in ((5, 0.5), (10, 0.3), (22, 0.2)):
+        rows = int(columns * ROWS * CELL_ASPECT / COLUMNS) + 1
+        grid = (random.random((rows, columns)) * 255).astype("uint8")
+        level += strength * np.asarray(Image.fromarray(grid).resize(size, Image.BICUBIC), float) / 255
+
+    colors = np.full((size[1], size[0], 3), NIGHT, "uint8")
+    for threshold, color in REDS:
+        colors[level > threshold] = color
+    return Image.fromarray(colors).convert("RGBA")
 
 
-def character(upper, lower):
-    """The two pixels as one character. Transparent ones show the terminal."""
-    foreground, background = 38, 48
-    if upper[3] > 127 and lower[3] > 127:
-        return color_code(foreground, upper) + color_code(background, lower) + "▀\033[0m"
-    if upper[3] > 127:
-        return color_code(foreground, upper) + "▀\033[0m"
-    if lower[3] > 127:
-        return color_code(foreground, lower) + "▄\033[0m"
-    return " "
+def draw_girl(size):
+    svg = GIRL.read_text()
+    svg = re.sub(r'<g stroke="#eef1ec" stroke-width="4.600".*?</g>', "", svg)  # the hair clip, which is stamped on later
+    width = HEIGHT * COLUMNS / (ROWS * CELL_ASPECT)
+    view = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{LEFT} {TOP} {width} {HEIGHT}" preserveAspectRatio="none" '
+    svg = re.sub(r"<svg [^>]*?(?=stroke-linejoin)", view, svg)
+    command = ["rsvg-convert", "--width", str(size[0]), "--height", str(size[1])]
+    png = subprocess.run(command, input=svg.encode(), capture_output=True, check=True).stdout
+    return Image.open(io.BytesIO(png)).convert("RGBA")
+
+
+def draw_picture():
+    size = (DOTS[0] * OVERSAMPLING, DOTS[1] * OVERSAMPLING)
+    picture = draw_noise(size)
+    picture.alpha_composite(draw_girl(size))
+    picture = picture.convert("RGB").resize(DOTS, Image.BOX)
+
+    left, top = HAIR_CLIP_POSITION
+    for y, line in enumerate(HAIR_CLIP):
+        for x, mark in enumerate(line):
+            if mark == "#":
+                picture.putpixel((left + x, top + y), ENAMEL)
+    return np.asarray(picture, float)
+
+
+# ---------------------------------------------------------------- the picture as text
+
+
+def sextant(pattern):
+    """The character whose dots are the bits of PATTERN: top left, top right, middle left, and so on."""
+    ordinary = {0b000000: " ", 0b010101: "▌", 0b101010: "▐", 0b111111: "█"}  # these are not in the sextant block
+    if pattern in ordinary:
+        return ordinary[pattern]
+    skipped = 1 + (pattern > 0b010101) + (pattern > 0b101010)
+    return chr(0x1FB00 + pattern - skipped)
+
+
+def color_code(layer, color):
+    red, green, blue = (round(channel) for channel in color)
+    return f"\033[{layer};2;{red};{green};{blue}m"
+
+
+def is_terminal_color(color):
+    return np.abs(color - TERMINAL).max() < 5
+
+
+def character(dots):
+    """The pattern and the two colours that come closest to six dots."""
+    best_error = np.inf
+    for pattern in range(32):  # the other 32 are the same with the colours swapped
+        lit = np.array([pattern >> bit & 1 for bit in range(6)], bool)
+        back = dots[~lit].mean(axis=0)
+        front = dots[lit].mean(axis=0) if lit.any() else back
+        error = ((dots[lit] - front) ** 2).sum() + ((dots[~lit] - back) ** 2).sum()
+        if error < best_error - 1e-6:
+            best_error, best = error, (pattern, front, back)
+
+    pattern, front, back = best
+    if np.abs(front - back).max() < 6:
+        pattern, back = 0, dots.mean(axis=0)
+    if pattern and is_terminal_color(front):
+        pattern, front, back = 63 - pattern, back, front
+
+    front_code = color_code(38, front) if pattern else ""
+    back_code = "" if is_terminal_color(back) else color_code(48, back)
+    reset = "\033[0m" if front_code or back_code else ""
+    return front_code + back_code + sextant(pattern) + reset
 
 
 def main():
-    command = ["rsvg-convert", "--width", str(COLUMNS * 8)]
-    png = subprocess.run(command, input=DRAWING.encode(), capture_output=True, check=True).stdout
-    picture = Image.open(io.BytesIO(png)).convert("RGBA").resize((COLUMNS, ROWS * 2), Image.BOX)
-    for y in range(0, ROWS * 2, 2):
-        print("".join(character(picture.getpixel((x, y)), picture.getpixel((x, y + 1))) for x in range(COLUMNS)))
-    return picture
+    picture = draw_picture()
+    for y in range(0, DOTS[1], 3):
+        print("".join(character(picture[y : y + 3, x : x + 2].reshape(6, 3)) for x in range(0, DOTS[0], 2)))
 
 
 if __name__ == "__main__":
