@@ -9,15 +9,20 @@ Crow {
     required property var model
     required property int index
     required property Item town
-    required property var seat            // {wire, t}, see Town.wireAt()
 
-    signal shooed
+    signal shooed(int direction)          // 1 = to the right, -1 = to the left
     signal activated
 
-    // How far it is from its seat, after being shooed
-    property real offset: 0
-    readonly property real t: seat.t + offset
-    readonly property point standsAt: town.wireAt(seat.wire, t)
+    // Where it sits, or where it is flying to. See findSeats() in main.qml.
+    property int wire: 0
+    property real t: 0.5
+    property int desktop: 0               // of its window
+    property real room: 46                // how large it can be without touching its neighbours, in pixels at 1080p
+
+    readonly property point goal: town.wireAt(wire, t)
+    property point start                  // of its flight
+    property real travelled: 1            // 0 = at the start, 1 = at the goal
+    readonly property point standsAt: Qt.point(start.x + (goal.x - start.x) * travelled, start.y + (goal.y - start.y) * travelled)
 
     property real landed: 0               // 0 = just coming in, 1 = sitting
     property real hop: 1                  // likewise, for hops
@@ -28,7 +33,7 @@ Crow {
     asleep: model.IsMinimized === true
     calling: model.IsDemandingAttention === true
     flying: landed < 1 || (hop < 1 && hopHeight > 20)
-    size: (seat.wire === Wire.desktop % 4 ? 46 : 38) * town.unit
+    size: Math.min(desktop === Wire.desktop ? 46 : 38, room) * town.unit
     mirrored: facesRight ?? (index * 7 + 3) % 5 < 2
 
     readonly property real toGo: 1 - landed
@@ -46,35 +51,42 @@ Crow {
         easing.type: Easing.OutQuad
     }
 
-    // Someone clicked it: away from the mouse, unless that is the end of the wire.
-    function shoo(direction) {
-        if (!isSitting)
+    // Takes a seat from findSeats(). Birds that already sit somewhere else fly there.
+    function sitDown(seat) {
+        if (!seat)
             return;
-        let distance = direction * (0.035 + Math.random() * 0.05);
-        if (t + distance < 0.06 || t + distance > 0.92)
-            distance = -distance;
-        facesRight = distance > 0;
-        shooed();
-        flyTo(offset + distance, 40 + Math.random() * 26, 620);
+        desktop = seat.desktop;
+        room = seat.room;
+        if (landed < 1) {
+            wire = seat.wire;
+            t = seat.t;
+        } else if (wire !== seat.wire || t !== seat.t) {
+            const isFar = wire !== seat.wire || Math.abs(t - seat.t) > 0.1;
+            flyTo(seat.wire, seat.t, isFar ? 40 : 9, isFar ? 620 : 300);
+        }
+    }
+
+    // Someone clicked it.
+    function flyAway(newT) {
+        flyTo(wire, newT, 40 + Math.random() * 26, 620);
     }
 
     // Its neighbour was shooed.
     function jump() {
         if (isSitting)
-            flyTo(offset, 9, 200);
+            flyTo(wire, t, 9, 200);
     }
 
-    // Others came or went, and one of them may want to sit here.
-    function returnToSeat() {
-        if (offset !== 0)
-            flyTo(0, 9, 300);
-    }
-
-    function flyTo(newOffset, height, duration) {
+    function flyTo(newWire, newT, height, duration) {
+        start = standsAt;
+        travelled = 0;
+        wire = newWire;
+        t = newT;
+        if (goal.x !== start.x)
+            facesRight = goal.x > start.x;
         hopHeight = height;
-        glide.to = newOffset;
-        glide.duration = duration;
         upAndDown.duration = duration;
+        glide.duration = duration;
         flight.restart();
     }
     ParallelAnimation {
@@ -89,7 +101,9 @@ Crow {
         NumberAnimation {
             id: glide
             target: bird
-            property: "offset"
+            property: "travelled"
+            from: 0
+            to: 1
             easing.type: Easing.InOutQuad
         }
     }
@@ -116,7 +130,10 @@ Crow {
     BirdMouseArea {
         bird: bird
         place: bird.lastSeat
-        onClicked: mouse => bird.shoo(mouse.x < width / 2 ? 1 : -1)
+        onClicked: mouse => {
+            if (bird.isSitting)
+                bird.shooed(mouse.x < width / 2 ? 1 : -1);   // away from the mouse
+        }
         onDoubleClicked: bird.activated()
     }
 }

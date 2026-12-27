@@ -77,7 +77,6 @@ WallpaperItem {
         onDataChanged: assignSeats.restart()
     }
 
-    property var seats: []                // for every window, where its bird sits: {wire, t}, see Town.wireAt()
     property bool covered: false          // by a maximised window
 
     // Changes come in bursts, so this waits until things are quiet for a moment.
@@ -86,8 +85,8 @@ WallpaperItem {
         interval: 60
         onTriggered: {
             const Role = TaskManager.AbstractTasksModel;
-            const birdsOnWire = [0, 0, 0, 0];
-            const seats = [];
+            const windowsOnDesktop = [0, 0, 0, 0];
+            const windows = [];
             let covered = false;
 
             for (let i = 0; i < tasks.count; i++) {
@@ -95,26 +94,105 @@ WallpaperItem {
                 const desktops = tasks.data(task, Role.VirtualDesktops) || [];
                 const onAllDesktops = tasks.data(task, Role.IsOnAllVirtualDesktops) || !desktops.length;
                 const desktop = onAllDesktops ? Wire.desktop : Math.max(0, desktopInfo.desktopIds.indexOf(desktops[0]));
-
-                const wire = desktop % 4;
-                const nth = birdsOnWire[wire]++;
-                seats.push({ wire: wire, t: root.seatOf(wire, nth) });
+                windows.push({ id: String(tasks.data(task, Role.WinIdList)), desktop: desktop });
+                windowsOnDesktop[desktop % 4]++;
 
                 const maximised = tasks.data(task, Role.IsMaximized) && !tasks.data(task, Role.IsMinimized);
-                if (maximised && wire === Wire.desktop % 4)
+                if (maximised && desktop === Wire.desktop)
                     covered = true;
             }
-            root.seats = seats;
+            root.seats = root.findSeats(windows);
             root.covered = covered;
-            Wire.windows = birdsOnWire;
+            Wire.windows = windowsOnDesktop;
+        }
+    }
+    Connections {
+        target: Wire
+        function onDesktopChanged() {
+            assignSeats.restart();
         }
     }
 
-    // In loose groups of three, and not in the same places on every wire.
-    function seatOf(wire, nth) {
-        const group = Math.floor(nth / 3);
-        const unevenness = nth % 3 * 0.021;
-        return 0.15 + (nth * 0.067 + group * 0.06 + unevenness + wire * 0.045) % 0.78;
+    // ---------------------------------------------------------------- where the birds sit
+
+    // A bird sits on the wire of its window's desktop. When that is full, it borrows a place on the nearest wire that is not.
+    // When all four are full, everyone moves closer together and gets smaller. So birds never overlap.
+
+    readonly property int comfortable: 9   // birds on a wire
+    readonly property real firstSeat: 0.12
+    readonly property real lastSeat: 0.92
+
+    property var seats: []                 // one for every window, in the order of `tasks`: see findSeats()
+    property var seatOfWindow: ({})        // window id -> its seat, so that birds stay where they are when others come and go
+
+    // For every window: {wire, slot, t, desktop, room}, where `t` is for Town.wireAt() and `room` is the size a bird can have.
+    function findSeats(windows) {
+        const slots = Math.max(comfortable, Math.ceil(windows.length / 4));
+        const taken = [new Set(), new Set(), new Set(), new Set()];
+        const seats = windows.map(() => null);
+
+        function sit(i, wire, slot) {
+            if (seats[i] || slot < 0 || slot >= slots || taken[wire].has(slot))
+                return;
+            taken[wire].add(slot);
+            const length = street.wireAt(wire, 1).x / street.unit;
+            const gap = slots === comfortable ? 0.08 : (lastSeat - firstSeat) / slots;
+            seats[i] = {
+                wire: wire,
+                slot: slot,
+                t: slots === comfortable ? looseSeat(wire, slot) : firstSeat + (slot + 0.5) * gap,
+                desktop: windows[i].desktop,
+                room: gap * length * 0.9
+            };
+        }
+        function sitAnywhereOn(i, wire) {
+            for (let slot = 0; slot < slots && !seats[i]; slot++)
+                sit(i, wire, slot);
+        }
+
+        const home = i => windows[i].desktop % 4;
+        const before = i => seatOfWindow[windows[i].id];
+        const everyone = windows.map((window, i) => i);
+
+        // those who belong on a wire come first, and whoever has a seat keeps it
+        everyone.filter(i => before(i) && before(i).wire === home(i)).forEach(i => sit(i, home(i), before(i).slot));
+        everyone.forEach(i => sitAnywhereOn(i, home(i)));
+        everyone.filter(i => !seats[i] && before(i)).forEach(i => sit(i, before(i).wire, before(i).slot));
+        for (const distance of [1, 2, 3]) {
+            for (const wire of [0, 1, 2, 3])
+                everyone.filter(i => Math.abs(wire - home(i)) === distance).forEach(i => sitAnywhereOn(i, wire));
+        }
+
+        const remembered = {};
+        windows.forEach((window, i) => remembered[window.id] = seats[i]);
+        seatOfWindow = remembered;
+        return seats;
+    }
+
+    // In loose groups of three, and not in the same places on every wire. Works for the first nine.
+    function looseSeat(wire, slot) {
+        const group = Math.floor(slot / 3);
+        const unevenness = slot % 3 * 0.021;
+        return 0.15 + (slot * 0.067 + group * 0.06 + unevenness + wire * 0.045) % 0.78;
+    }
+
+    // Where a bird that was shooed can land without sitting on another one. If there is no such place, back where it was.
+    function landingPlace(bird, direction) {
+        const needed = 50 * street.unit / street.wireAt(bird.wire, 1).x;
+        const others = [];
+        for (let i = 0; i < windowBirds.count; i++) {
+            const other = windowBirds.itemAt(i);
+            if (other && other !== bird && other.wire === bird.wire)
+                others.push(other.t);
+        }
+        for (const way of [direction, -direction]) {
+            for (let distance = 0.035 + Math.random() * 0.05; distance < 0.3; distance += 0.01) {
+                const t = bird.t + way * distance;
+                if (t > firstSeat && t < lastSeat && others.every(other => Math.abs(other - t) > needed))
+                    return t;
+            }
+        }
+        return bird.t;
     }
 
     // ---------------------------------------------------------------- the dark, when the app menu opens
@@ -147,9 +225,9 @@ WallpaperItem {
         }
     ]
 
-    // ---------------------------------------------------------------- secrets
+    // ---------------------------------------------------------------- the extra bird and the girl
 
-    // Sometimes there is one bird more than there are windows. It comes more often at night. Clicking it is a mistake.
+    // Sometimes there is one bird more than there are windows. It comes more often at night.
     property bool strangerIsHere: false
     Timer {
         interval: 60000
@@ -222,14 +300,18 @@ WallpaperItem {
 
         birds: [
             Repeater {
+                id: windowBirds
                 model: Wire.locked ? 0 : tasks   // on the lock screen the birds are the letters that you type
 
                 WindowBird {
                     id: bird
                     town: street
-                    seat: root.seats[index] || { wire: 0, t: 0.5 }
 
-                    onShooed: root.startled(seat.wire, t, index)
+                    Component.onCompleted: sitDown(root.seats[index])
+                    onShooed: direction => {
+                        root.startled(wire, t, index);
+                        flyAway(root.landingPlace(bird, direction));
+                    }
                     onActivated: tasks.requestActivate(tasks.makeModelIndex(index))
                     Component.onDestruction: {
                         if (typeof street !== "undefined" && street)   // not when the whole wallpaper goes away
@@ -239,11 +321,11 @@ WallpaperItem {
                     Connections {
                         target: root
                         function onStartled(wire, t, culprit) {
-                            if (wire === bird.seat.wire && culprit !== bird.index && Math.abs(t - bird.t) < 0.11)
+                            if (wire === bird.wire && culprit !== bird.index && Math.abs(t - bird.t) < 0.11)
                                 bird.jump();
                         }
                         function onSeatsChanged() {
-                            bird.returnToSeat();
+                            bird.sitDown(root.seats[bird.index]);
                         }
                     }
                 }
