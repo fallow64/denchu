@@ -54,9 +54,10 @@ Item {
             readonly property real unit: flock.town.unit
 
             // twelve on each wire, not quite evenly spaced
-            readonly property int place: index % 12
-            readonly property real unevenness: (index * 7) % 3 * 0.008
-            readonly property point seat: flock.town.wireAt(Math.floor(index / 12) % 4, 0.13 + place * 0.068 + unevenness)
+            readonly property int seatNumber: Math.max(0, index)   // the index of a bird that is being removed is -1
+            readonly property int place: seatNumber % 12
+            readonly property real unevenness: (seatNumber * 7) % 3 * 0.008
+            readonly property point seat: flock.town.wireAt(Math.floor(seatNumber / 12) % 4, 0.13 + place * 0.068 + unevenness)
 
             property real landed: 0
             readonly property real toGo: 1 - landed

@@ -3,8 +3,9 @@ import org.kde.coreaddons as KCoreAddons
 import org.kde.plasma.private.sessions
 import org.denchu
 
-// The lock screen: the street, with the shadows of your windows still on it (that part is the wallpaper), the time, and the
-// name plate from the login screen. Just type; every letter is a bird. kscreenlocker provides `authenticator`.
+// The lock screen: the street, with the shadows of your windows still on it (that part is the wallpaper), the time, what
+// is playing, and the name plate from the login screen. Just type; every letter is a bird.
+// kscreenlocker provides `authenticator`.
 Item {
     id: root
 
@@ -16,7 +17,6 @@ Item {
     signal notificationRepeated
 
     property string message
-    property string waitingAnswer          // a password that came while we had to wait after a wrong one
     readonly property real unit: height / 1080
 
     implicitWidth: 800
@@ -61,12 +61,6 @@ Item {
         function onErrorMessageChanged() {
             if (authenticator.errorMessage)
                 root.message = authenticator.errorMessage;
-        }
-        function onPamTimeoutChanged() {
-            if (!authenticator.pamTimeout && root.waitingAnswer) {
-                authenticator.respond(root.waitingAnswer);
-                root.waitingAnswer = "";
-            }
         }
     }
 
@@ -117,16 +111,42 @@ Item {
             if (!text)
                 return;
             enabled = false;
-            if (authenticator.pamTimeout)
-                root.waitingAnswer = text;
-            else
-                authenticator.respond(text);
+            authenticator.respond(text);
         }
         Keys.onEscapePressed: text = ""
     }
 
     BigClock {
+        id: clock
         screen: root
+    }
+
+    NowPlaying {
+        id: music
+    }
+    Column {
+        anchors.left: clock.left
+        anchors.top: clock.bottom
+        anchors.topMargin: 34 * root.unit
+        spacing: 6 * root.unit
+        visible: music.hasMusic
+
+        Text {
+            width: Math.min(implicitWidth, 420 * root.unit)
+            text: music.artist ? music.title + " – " + music.artist : music.title
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            font.family: Wire.sans
+            font.pixelSize: 17 * root.unit
+            color: clock.textColor
+        }
+        MusicButtons {
+            x: -9 * root.unit   // lines up the first icon, not its button, with the text
+            music: music
+            buttonWidth: 40 * root.unit
+            buttonHeight: 32 * root.unit
+            iconSize: 22 * root.unit
+        }
     }
 
     NamePlate {

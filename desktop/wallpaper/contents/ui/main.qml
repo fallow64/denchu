@@ -262,17 +262,22 @@ WallpaperItem {
         { u: 0.150, v: 1.12, height: 0.62 }
     ]
     readonly property var girlStaring: ({ u: 0.40, v: 1.35, height: 1.2 })
-    property var girlPlace: randomGirlPlace()
+    readonly property var freeGirlPlaces: Wire.locked ? girlPlaces.filter(isBesideClock) : girlPlaces
+    property real girlChoice: Math.random()
+    readonly property var girlPlace: freeGirlPlaces[Math.floor(girlChoice * freeGirlPlaces.length)] ?? girlPlaces[0]
     readonly property var girl: Wire.stare ? girlStaring : girlPlace
 
-    function randomGirlPlace() {
-        return girlPlaces[Math.floor(Math.random() * girlPlaces.length)];
+    // On the lock screen the time and the music are at the left. She stays to the right of them.
+    function isBesideClock(place) {
+        const halfHerWidth = place.height * street.height * 200 / 520 / 2;
+        const clockEnd = 620 * street.unit;
+        return street.sx(place.u) - halfHerWidth > clockEnd;
     }
     Timer {
         interval: 300000
         repeat: true
         running: true
-        onTriggered: if (!Wire.open) root.girlPlace = root.randomGirlPlace()
+        onTriggered: if (!Wire.open) root.girlChoice = Math.random()
     }
 
     // Asks our own service inside KWin: see desktop/window-frame/cursor.h. Without it nothing happens.
