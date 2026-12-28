@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the fastfetch logo: the girl from the wallpaper, in a hole full of dark red noise.
+"""Draws the fastfetch logo: the girl from the wallpaper, on an old monitor.
 
 usage: draw-fastfetch-logo.py > home/.config/fastfetch/logo.txt
 
@@ -15,68 +15,77 @@ from PIL import Image
 
 GIRL = Path(__file__).resolve().parent.parent / "desktop/components/art/her.svg"
 
-COLUMNS, ROWS = 27, 17
+COLUMNS, ROWS = 30, 15
 DOTS = (COLUMNS * 2, ROWS * 3)
 CELL_ASPECT = 2.5  # how much taller than wide a character is in Alacritty
-OVERSAMPLING = 8  # everything is drawn this many times larger, then shrunk to dots
-
-# The part of her.svg that is shown: its left edge, top edge and height
-LEFT, TOP, HEIGHT = 74, 26, 182
+OVERSAMPLING = 8  # the girl is drawn this many times larger, then shrunk to dots
 
 TERMINAL = (0x15, 0x14, 0x1C)
 ENAMEL = (0xEE, 0xF1, 0xEC)
-NIGHT = (0x0B, 0x0A, 0x10)
-REDS = ((0.44, (0x32, 0x12, 0x1B)), (0.51, (0x5A, 0x18, 0x26)), (0.58, (0x8D, 0x1F, 0x31)))  # from which noise level
+INK = (0x17, 0x13, 0x1C)
+RED = (0x8D, 0x1F, 0x31)
+YELLOW = (0xE4, 0xB4, 0x00)
+CASE = (0xC6, 0xCB, 0xC1)
+CASE_SHADE = (0x8A, 0x8E, 0x88)
+CASE_DARK = (0x4A, 0x48, 0x52)
 
-HAIR_CLIP_POSITION = (27, 31)
-HAIR_CLIP = (
-    "##   ##",
-    " ## ## ",
-    "  ###  ",
-    " ## ## ",
-    "##   ##",
+# The monitor, from back to front: colour, left, top, width and height in dots
+MONITOR = (
+    (CASE_DARK, 22, 36, 16, 6),  # neck
+    (CASE_SHADE, 12, 39, 36, 3),  # foot
+    (CASE, 2, 0, 56, 36),
+    (CASE_SHADE, 56, 0, 2, 36),  # right side
+    (CASE_SHADE, 2, 33, 56, 3),  # underside
+    (INK, 6, 3, 48, 25),  # edge of the glass
+    (CASE_DARK, 8, 31, 12, 1),  # maker's name
+    (YELLOW, 50, 31, 2, 1),  # power light
+)
+SCREEN = (8, 4, 44, 23)  # left, top, width and height in dots
+
+# The part of her.svg that is on the screen: its middle, top edge and height
+MIDDLE, TOP, HEIGHT = 100, 22, 144
+
+# Too small to shrink well, so these are placed by hand: colour, left, top, dots
+DETAILS = (
+    (INK, 25, 17, ("##", "##", "##")),  # eyes
+    (INK, 35, 17, ("##", "##", "##")),
+    (CASE_SHADE, 29, 22, ("###",)),  # mouth
+    (ENAMEL, 38, 23, ("## ##", " ### ", "## ##")),  # hair clip
 )
 
 # ---------------------------------------------------------------- the picture
 
 
-def draw_noise(size):
-    """Soft random blotches: three layers of noise, from coarse to fine."""
-    random = np.random.default_rng(7)  # always the same noise, so always the same logo
-    level = np.zeros((size[1], size[0]))
-    for columns, strength in ((5, 0.5), (10, 0.3), (22, 0.2)):
-        rows = int(columns * ROWS * CELL_ASPECT / COLUMNS) + 1
-        grid = (random.random((rows, columns)) * 255).astype("uint8")
-        level += strength * np.asarray(Image.fromarray(grid).resize(size, Image.BICUBIC), float) / 255
-
-    colors = np.full((size[1], size[0], 3), NIGHT, "uint8")
-    for threshold, color in REDS:
-        colors[level > threshold] = color
-    return Image.fromarray(colors).convert("RGBA")
-
-
 def draw_girl(size):
     svg = GIRL.read_text()
-    svg = re.sub(r'<g stroke="#eef1ec" stroke-width="4.600".*?</g>', "", svg)  # the hair clip, which is stamped on later
-    width = HEIGHT * COLUMNS / (ROWS * CELL_ASPECT)
-    view = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{LEFT} {TOP} {width} {HEIGHT}" preserveAspectRatio="none" '
-    svg = re.sub(r"<svg [^>]*?(?=stroke-linejoin)", view, svg)
-    command = ["rsvg-convert", "--width", str(size[0]), "--height", str(size[1])]
+    svg = re.sub(r'<g stroke="#eef1ec" stroke-width="4.600".*?</g>', "", svg)  # the hair clip
+    svg = re.sub(r'<g fill="#17131c">.*?</g>', "", svg)  # the eyes
+    svg = re.sub(r'<path d="M97 137.*?/>', "", svg)  # the mouth
+    dot_aspect = CELL_ASPECT * 2 / 3
+    width = HEIGHT * size[0] / (size[1] * dot_aspect)
+    view = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{MIDDLE - width / 2} {TOP} {width} {HEIGHT}" '
+    svg = re.sub(r"<svg [^>]*?(?=stroke-linejoin)", view + 'preserveAspectRatio="none" ', svg)
+    command = ["rsvg-convert", "--width", str(size[0] * OVERSAMPLING), "--height", str(size[1] * OVERSAMPLING)]
     png = subprocess.run(command, input=svg.encode(), capture_output=True, check=True).stdout
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
 def draw_picture():
-    size = (DOTS[0] * OVERSAMPLING, DOTS[1] * OVERSAMPLING)
-    picture = draw_noise(size)
-    picture.alpha_composite(draw_girl(size))
-    picture = picture.convert("RGB").resize(DOTS, Image.BOX)
+    picture = Image.new("RGB", DOTS, TERMINAL)
+    for color, left, top, width, height in MONITOR:
+        picture.paste(color, (left, top, left + width, top + height))
 
-    left, top = HAIR_CLIP_POSITION
-    for y, line in enumerate(HAIR_CLIP):
-        for x, mark in enumerate(line):
-            if mark == "#":
-                picture.putpixel((left + x, top + y), ENAMEL)
+    left, top, *size = SCREEN
+    girl = draw_girl(size)
+    screen = Image.new("RGBA", girl.size, RED)
+    screen.alpha_composite(girl)
+    picture.paste(screen.convert("RGB").resize(size, Image.BOX), (left, top))
+
+    for color, left, top, lines in DETAILS:
+        for y, line in enumerate(lines):
+            for x, mark in enumerate(line):
+                if mark == "#":
+                    picture.putpixel((left + x, top + y), color)
     return np.asarray(picture, float)
 
 

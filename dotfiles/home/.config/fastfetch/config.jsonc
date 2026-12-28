@@ -3,8 +3,8 @@
   "logo": {
     "type": "file-raw",   // drawn by dotfiles/draw-fastfetch-logo.py
     "source": "~/.config/fastfetch/logo.txt",
-    "width": 27,
-    "height": 17,
+    "width": 30,
+    "height": 15,
     "padding": { "top": 1, "left": 2, "right": 4 }
   },
   "display": {
@@ -13,8 +13,6 @@
     "key": { "width": 11 }
   },
   "modules": [
-    "break",
-    "break",
     "break",
     "title",
     "break",
