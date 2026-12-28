@@ -6,7 +6,7 @@ import org.denchu
 
 // The title and a live picture of one window.
 //
-// Click: switch to it. Middle click: close it. Right click: menu.
+// Click: switch to it. Middle click or the cross: close it. Right click: menu.
 Rectangle {
     id: preview
 
@@ -29,7 +29,7 @@ Rectangle {
         id: title
         x: 8
         y: 8
-        width: parent.width - 16
+        width: closeButton.x - x - 4
         height: 20
         verticalAlignment: Text.AlignVCenter
         text: preview.info?.display || preview.info?.AppName || ""
@@ -91,6 +91,37 @@ Rectangle {
                 preview.closed();
             else
                 preview.chosen();
+        }
+
+        Rectangle {
+            id: closeButton
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            y: 4
+            width: 28
+            height: 28
+            color: closeMouse.containsMouse ? Wire.blood : "transparent"
+
+            Repeater {   // the two strips of the cross, like on the window itself
+                model: [45, -45]
+
+                Rectangle {
+                    required property int modelData
+                    anchors.centerIn: parent
+                    width: 15
+                    height: 2
+                    rotation: modelData
+                    antialiasing: true
+                    color: closeMouse.containsMouse ? Wire.enamel : mouse.containsMouse ? Wire.caution : Wire.bone
+                    opacity: mouse.containsMouse ? 1 : 0.5
+                }
+            }
+            MouseArea {
+                id: closeMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: preview.closed()
+            }
         }
     }
 }
