@@ -236,7 +236,7 @@ void Frame::updateShadow()
     constexpr int padding = 12;
     constexpr int middle = 64;
     constexpr int imageSize = 2 * middle + 1;
-    const int offset = window()->isActive() ? 5 : 3;
+    constexpr int offset = 5;
 
     QImage image(imageSize, imageSize, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);

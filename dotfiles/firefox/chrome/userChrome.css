@@ -129,7 +129,7 @@
     --urlbar-background-color-focus: var(--denchu-field) !important;
     --urlbar-background-border-focused: 1px solid var(--denchu-accent) !important;
     --urlbar-background-border-open: 1px solid var(--denchu-accent) !important;
-    --urlbar-background-box-shadow-open: 6px 7px 0 0 #17131ccc !important;
+    --urlbar-background-box-shadow-open: 5px 5px 0 0 #0000009e !important;
     --urlbar-input-container-outline-open: none !important;
     --urlbar-input-container-outline-open-focused: none !important;
 }
@@ -149,5 +149,7 @@
 }
 menupopup,
 panel {
-    --panel-box-shadow: 5px 6px 0 #17131cbb !important;
+    --panel-border-radius: 0 !important;
+    --panel-box-shadow: 5px 5px 0 #0000009e !important;
+    --panel-box-shadow-margin: 5px !important;   /* room for it */
 }

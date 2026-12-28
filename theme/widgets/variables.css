@@ -23,7 +23,7 @@
     --bar-handle-size: 16px;
     --scrollbar-size: 14px;
     --popup-shadow-size: 8px;
-    --dialog-shadow: 8px 9px 0px 0px rgba(23, 19, 28, 0.8);
+    --dialog-shadow: 5px 5px 0px 0px rgba(0, 0, 0, 0.62);
     --tab-highlight-size: 3px;
     --tab-background-color: var(--window-background-alternate-color);
 }

@@ -52,7 +52,7 @@ scrollbar > handle:pressed {
 menu,
 popup {
     border: 1px solid var(--hard);
-    box-shadow: 5px 6px 0px 0px rgba(23, 19, 28, 0.75);
+    box-shadow: 5px 5px 0px 0px rgba(0, 0, 0, 0.62);
 }
 menuitem:hovered,
 menuitem.with-submenu:highlighted,
@@ -78,7 +78,7 @@ itemdelegate:pressed {
 }
 tooltip {
     border: none;
-    box-shadow: 4px 4px 0px 0px var(--blood);
+    box-shadow: 5px 5px 0px 0px rgba(0, 0, 0, 0.62);
 }
 tabbutton:checked,
 tabbutton:highlighted {

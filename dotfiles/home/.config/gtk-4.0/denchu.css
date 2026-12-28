@@ -42,7 +42,7 @@ popover > contents,
 menu,
 .menu {
     border: 1px solid alpha(currentColor, 0.85);
-    box-shadow: 5px 6px 0 0 rgba(23, 19, 28, 0.75);
+    box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.62);
 }
 switch slider,
 scale slider,
@@ -52,4 +52,15 @@ scrollbar slider {
 window.csd,
 window.solid-csd {
     border-radius: 0;
+}
+
+/* Windows that draw their own title bar, like Firefox: the same outline and shadow as other windows. GTK 3 draws them on the
+   decoration, GTK 4 on the window itself. */
+window.csd:not(.popup) > decoration,
+window.csd:not(.popup) {
+    box-shadow: 0 0 0 1px #8b8c96, 5px 5px 0 1px rgba(0, 0, 0, 0.62);
+}
+window.csd:not(.popup):backdrop > decoration,
+window.csd:not(.popup):backdrop {
+    box-shadow: 0 0 0 1px #3a3944, 5px 5px 0 1px rgba(0, 0, 0, 0.34);
 }
