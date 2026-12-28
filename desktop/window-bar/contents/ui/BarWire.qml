@@ -20,6 +20,24 @@ Shape {
     readonly property real bendEnd: Math.min(width, middle + reach)
     readonly property real lowest: restingY + sag
 
+    // how low the wire hangs at `x`
+    function heightAt(x) {
+        const position = (x - bendStart) / (bendEnd - bendStart);
+        if (!(position > 0 && position < 1))
+            return restingY;
+        const wanted = 1 - Math.abs(2 * position - 1);   // 0 where the bend starts, 1 in its middle
+        let low = 0;
+        let high = 1;
+        for (let i = 0; i < 12; i++) {   // finds the place on the curve below that is this far along
+            const t = (low + high) / 2;
+            if (1.5 * t * (1 - t) + t * t * t < wanted)
+                low = t;
+            else
+                high = t;
+        }
+        return restingY + sag * low * low * (3 - 2 * low);
+    }
+
     preferredRendererType: Shape.CurveRenderer
 
     Behavior on middle {

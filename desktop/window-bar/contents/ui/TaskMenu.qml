@@ -10,14 +10,17 @@ Extras.Menu {
     required property var desktopInfo
 
     property var task                    // index in `tasks`, one that follows its window when others come and go
-    property bool isWindow: false
+    property bool isWindow: false        // one window, not a group
+    property int windowCount: 0
     property bool isPinned: false
     property url launcher
 
     function openFor(button, clickedTask, mouse) {
         const Role = TaskManager.AbstractTasksModel;
         task = clickedTask;
-        isWindow = tasks.data(task, Role.IsWindow) === true;
+        const isGroup = tasks.data(task, Role.IsGroupParent) === true;
+        isWindow = tasks.data(task, Role.IsWindow) === true && !isGroup;
+        windowCount = isGroup ? tasks.data(task, Role.ChildCount) : isWindow ? 1 : 0;
         launcher = tasks.data(task, Role.LauncherUrlWithoutIcon) || "";
         isPinned = tasks.launcherPosition(launcher) >= 0;
         keepAbove.checked = tasks.data(task, Role.IsKeepAbove) === true;
@@ -73,12 +76,12 @@ Extras.Menu {
     }
     Extras.MenuItem {
         separator: true
-        visible: menu.isWindow
+        visible: menu.windowCount > 0
     }
     Extras.MenuItem {
-        text: "Close"
+        text: menu.windowCount > 1 ? "Close all " + menu.windowCount + " windows" : "Close"
         icon: "window-close"
-        visible: menu.isWindow
+        visible: menu.windowCount > 0
         onClicked: menu.tasks.requestClose(menu.task)
     }
 }
