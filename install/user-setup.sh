@@ -10,6 +10,8 @@ source /usr/lib/denchu/shortcuts.sh
 state=~/.local/state/denchu
 mkdir -p $state/{before,shipped} || exit 1
 touch $state/{changed,applied} || exit 1
+is_update=false
+[ ! -s $state/applied ] || is_update=true
 
 # ---- for denchu-remove: a copy of everything in the home folder, from before this script changed it for the first time
 
@@ -82,6 +84,13 @@ set_in kdeglobals KDE \
     unionStyle denchu \
     SingleClick false
 set_in kdeglobals Sounds Theme denchu
+
+# Older versions had their own cursors. If you picked others since then, those stay.
+cursors=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default Denchu)
+if ! $is_update || [ "$cursors" = Denchu ]; then
+    set_in kcminputrc Mouse cursorTheme Adwaita
+fi
+
 set_in ksplashrc KSplash Theme org.denchu.desktop
 set_in kscreenlockerrc Greeter WallpaperPlugin org.denchu.town
 

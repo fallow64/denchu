@@ -61,7 +61,7 @@ desktop_parts() {
         /usr/share/plasma/{plasmoids/org.denchu.*,wallpapers/org.denchu.town,desktoptheme/denchu}
 }
 session_parts() {
-    fingerprint /usr/share/{union/styles/denchu,color-schemes/Denchu.colors,icons/Denchu/cursors,kwin/effects/denchu_exposure} \
+    fingerprint /usr/share/{union/styles/denchu,color-schemes/Denchu.colors,kwin/effects/denchu_exposure} \
         /usr/lib/qt6/plugins/org.kde.kdecoration3 /usr/lib/systemd/user/plasma-kwin_wayland.service.d
 }
 bar_layout() { fingerprint /usr/share/denchu/layout.js; }

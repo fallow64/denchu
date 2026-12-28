@@ -7,7 +7,7 @@ A dark KDE Plasma 6.8 desktop inspired by *Serial Experiments Lain*, for Arch an
 
 - Every open window is a bird on the wallpaper. Double-click it to go to the window.
 - The light in the wallpaper follows the time of day.
-- Themed: Qt, GTK, Firefox, VS Code, LibreOffice, terminals, login and lock screen, icons, cursors, sounds.
+- Themed: Qt, GTK, Firefox, VS Code, LibreOffice, terminals, login and lock screen, icons, sounds.
 
 ## Install
 
@@ -60,7 +60,7 @@ Caps Lock is a second Super key.
 | Folder | |
 |---|---|
 | `desktop/` | bar, app menu, wallpaper, window frames, login, lock and boot screens |
-| `theme/` | colours, widget style, icons, cursors, sounds, fonts |
+| `theme/` | colours, widget style, icons, sounds, fonts |
 | `dotfiles/` | app settings |
 | `install/` | install and remove scripts |
 | `street/` | draws the wallpaper |

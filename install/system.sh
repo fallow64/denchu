@@ -106,15 +106,15 @@ global_theme=$plasma/look-and-feel/org.denchu.desktop
 put theme/global-theme/ $global_theme/
 install -Dm644 desktop/layout.js $global_theme/contents/layouts/org.kde.plasma.desktop-layout.js
 
-# ---- fonts, sounds, cursors, icons
+# ---- fonts, sounds, icons
 put --delete --exclude="OFL*" theme/fonts/ $share/fonts/denchu/
 rm -f $share/licenses/denchu-fonts/OFL*
 install -Dm644 -t $share/licenses/denchu-fonts theme/fonts/OFL*
 fc-cache -f >/dev/null
 put theme/sounds/denchu/ $share/sounds/denchu/
-put theme/cursors/denchu/ $share/icons/Denchu/cursors/
+rm -rf $share/icons/Denchu/cursors          # older versions had their own
 if $icons_changed; then
-    put --delete --exclude=/cursors "$work/icons/Denchu/" $share/icons/Denchu/
+    put --delete "$work/icons/Denchu/" $share/icons/Denchu/
     mark_done icons "$icons_version"
 fi
 
