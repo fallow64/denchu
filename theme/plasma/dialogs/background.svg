@@ -39,10 +39,10 @@
     <rect x="48" y="54" width="8" height="2" fill="#686871"/>
     <rect x="54" y="48" width="2" height="8" fill="#686871"/>
   </g>
-  <rect id="hint-top-margin" x="100" y="0" width="6" height="6" fill="#f0f" fill-opacity="0"/>
-  <rect id="hint-bottom-margin" x="100" y="0" width="6" height="6" fill="#f0f" fill-opacity="0"/>
-  <rect id="hint-left-margin" x="100" y="0" width="6" height="6" fill="#f0f" fill-opacity="0"/>
-  <rect id="hint-right-margin" x="100" y="0" width="6" height="6" fill="#f0f" fill-opacity="0"/>
+  <rect id="hint-top-margin" x="100" y="0" width="10" height="10" fill="#f0f" fill-opacity="0"/>
+  <rect id="hint-bottom-margin" x="100" y="0" width="10" height="10" fill="#f0f" fill-opacity="0"/>
+  <rect id="hint-left-margin" x="100" y="0" width="10" height="10" fill="#f0f" fill-opacity="0"/>
+  <rect id="hint-right-margin" x="100" y="0" width="10" height="10" fill="#f0f" fill-opacity="0"/>
   <rect id="shadow-topleft" x="0" y="90" width="1" height="1" fill="#000" fill-opacity="0"/>
   <rect id="shadow-top" x="2" y="90" width="20" height="1" fill="#000" fill-opacity="0"/>
   <rect id="shadow-topright" x="24" y="90" width="9" height="1" fill="#000" fill-opacity="0"/>
